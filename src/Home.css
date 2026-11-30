@@ -31,6 +31,21 @@
   object-position: right center;
 }
 
+/* Landscape: the object keeps to the right, clear of the copy */
+@media (min-aspect-ratio: 21/20) {
+  .build-film {
+    scale: 0.86;
+    transform-origin: 100% 42%;
+    mask-image: linear-gradient(transparent, #000 6%, #000 80%, transparent 97%);
+  }
+}
+
+@media (min-aspect-ratio: 21/20) and (max-aspect-ratio: 3/2) {
+  .build-film {
+    scale: 0.72;
+  }
+}
+
 .build-film canvas {
   opacity: 0;
 }
@@ -41,7 +56,7 @@
 
 /* Keeps copy readable wherever the plates pass behind it */
 .build-shade {
-  background: linear-gradient(90deg, var(--night) 12%, rgba(6, 7, 12, 0) 46%);
+  background: linear-gradient(90deg, var(--night) 30%, rgba(6, 7, 12, 0) 48%);
 }
 
 .build-copy {
@@ -63,8 +78,13 @@
   scroll-margin-top: -66px;
 }
 
+/* One chapter's copy at a time: each clears before the next arrives */
+.build-block .container {
+  opacity: calc(1.25 - var(--away, 0) * 2.7);
+}
+
 .build-hero h1 {
-  font-size: var(--t-hero);
+  font-size: clamp(3rem, 6.3vw, 7rem);
   line-height: 0.92;
   letter-spacing: -0.055em;
 }
@@ -74,7 +94,7 @@
 }
 
 .build-hero p {
-  max-width: 34ch;
+  max-width: min(32ch, 36vw);
   margin-top: clamp(24px, 3vw, 40px);
   font-size: var(--t-lg);
   color: var(--ash);
@@ -86,7 +106,7 @@
 }
 
 .build-chapter p {
-  max-width: 36ch;
+  max-width: min(32ch, 36vw);
   font-size: var(--t-lg);
   color: var(--ash);
 }
@@ -196,11 +216,6 @@
     padding-bottom: clamp(28px, 6svh, 72px);
   }
 
-  /* Copy clears out before it would cross the object */
-  .build-block .container {
-    opacity: calc(1 - var(--gone, 0) * 3);
-  }
-
   .build-hero h1 {
     font-size: clamp(2.75rem, 13.4vw, 6.5rem);
   }
@@ -249,6 +264,40 @@
 
   .build-timeline {
     padding-bottom: 8px;
+  }
+}
+
+/* Phones on their side */
+@media (min-aspect-ratio: 21/20) and (max-height: 480px) {
+  .build-block {
+    padding-top: 56px;
+  }
+
+  .build-hero h1 {
+    font-size: clamp(2rem, 11vh, 3rem);
+  }
+
+  .build-hero p,
+  .build-chapter p {
+    font-size: var(--t-sm);
+  }
+
+  .build-hero p,
+  .build-hero .actions {
+    margin-top: 14px;
+  }
+
+  .build-chapter .build-name,
+  .build-chapter h3 {
+    margin-bottom: 10px;
+  }
+
+  .build-chapter .link {
+    margin-top: 6px;
+  }
+
+  .build-timeline {
+    display: none;
   }
 }
 

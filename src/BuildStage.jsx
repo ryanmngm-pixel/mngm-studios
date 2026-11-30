@@ -48,7 +48,7 @@ export default function BuildStage({ trackRef }) {
     const read = () => {
       const { top, height: h } = track.getBoundingClientRect();
       const p = Math.min(Math.max(-top / Math.max(h - window.innerHeight, 1), 0), 1);
-      blocks.forEach((block, i) => block.style.setProperty("--gone", Math.max(p * (KEYS - 1) - i, 0).toFixed(3)));
+      blocks.forEach((block, i) => block.style.setProperty("--away", Math.abs(p * (KEYS - 1) - i).toFixed(3)));
       stage.current.dataset.chapter = String(Math.round(p * (KEYS - 1)));
       // Whole frames only, so a resting image is always sharp; motion blends between them
       target = Math.round(p * ((film ? frames : KEYS) - 1));
@@ -92,10 +92,9 @@ export default function BuildStage({ trackRef }) {
       }
     };
 
-    // Let the headline and still paint first, then fetch: on idle, or at the first scroll.
+    // The headline and still come first. The film follows shortly after, or at the first scroll or touch.
     const begin = () => {
-      if (window.requestIdleCallback) timer = requestIdleCallback(start, { timeout: 1500 });
-      else timer = setTimeout(start, 400);
+      timer = setTimeout(start, 1800);
     };
     if (document.readyState === "complete") begin();
     else window.addEventListener("load", begin, { once: true });
@@ -111,17 +110,18 @@ export default function BuildStage({ trackRef }) {
     observer.observe(track);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", wake);
+    window.addEventListener("pointerdown", start, { once: true, passive: true });
     read();
     current = target;
 
     return () => {
       abort.abort();
       cancelAnimationFrame(raf);
-      if (window.cancelIdleCallback) cancelIdleCallback(timer);
       clearTimeout(timer);
       window.removeEventListener("load", begin);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", wake);
+      window.removeEventListener("pointerdown", start);
       observer.disconnect();
       player.close();
     };

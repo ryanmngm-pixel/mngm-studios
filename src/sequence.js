@@ -10,7 +10,7 @@
 */
 
 export async function loadSequence(url, onFrame, signal) {
-  const response = await fetch(url, { signal });
+  const response = await fetch(url, { signal, priority: "low" });
   if (!response.ok || !response.body) throw new Error("Sequence unavailable");
 
   const reader = response.body.getReader();

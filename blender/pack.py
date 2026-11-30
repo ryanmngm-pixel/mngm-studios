@@ -16,7 +16,7 @@ import sys
 from PIL import Image
 
 BG = (6, 7, 12)
-CUTS = {"wide": ("desktop", 121, 62), "tall": ("mobile", 73, 60)}
+CUTS = {"wide": ("desktop", 121, 52), "tall": ("mobile", 73, 52)}
 
 
 def encode(path, quality):

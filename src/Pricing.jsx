@@ -19,7 +19,7 @@ export function ContinuousTerms() {
         <dd>{CONTINUOUS.renewal}</dd>
       </div>
       <div>
-        <dt>First {CONTINUOUS.commitmentMonths} months, everything above included</dt>
+        <dt>Total for the first {CONTINUOUS.commitmentMonths} months</dt>
         <dd>{usd(firstYearTotal)}</dd>
       </div>
     </dl>
