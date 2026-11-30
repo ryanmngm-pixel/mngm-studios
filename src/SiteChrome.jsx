@@ -1,32 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-
-import { EASE, NAV } from "./site";
-import { pauseScroll, scrollToTop } from "./smoothScroll";
+import { NAV } from "./site";
 import "./SiteChrome.css";
 
-
-function currentPath() {
-  return window.location.pathname.replace(/\/+$/, "") || "/";
-}
-
-export function Wordmark({ className = "" }) {
+function Wordmark() {
   return (
-    <a href="/" className={`sc-wordmark ${className}`} aria-label="MNGM Studios home">
-      <span className="sc-wordmark-type">MNGM</span>
-      <span className="sc-wordmark-dot" aria-hidden="true" />
-      <span className="sc-wordmark-sub">Studios</span>
+    <a href="/" className="wordmark" aria-label="MNGM Studios home">
+      MNGM<i aria-hidden="true" />
+      <span>Studios</span>
     </a>
   );
 }
 
-export function SiteHeader() {
+const LINKS = [...NAV, ["Contact", "/contact"]];
+
+export function SiteHeader({ current }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const toggle = useRef(null);
-  const reduced = useReducedMotion();
-  const path = currentPath();
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 24);
@@ -37,128 +27,81 @@ export function SiteHeader() {
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    pauseScroll(true);
-
-    const keydown = (event) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        toggle.current?.focus();
-      }
+    const behind = document.querySelectorAll("main, footer");
+    const desktop = window.matchMedia("(min-width: 860px)");
+    const close = () => setOpen(false);
+    const key = (event) => {
+      if (event.key !== "Escape") return;
+      close();
+      toggle.current?.focus();
     };
-    const resize = () => {
-      if (window.innerWidth >= 860) setOpen(false);
-    };
-
-    window.addEventListener("keydown", keydown);
-    window.addEventListener("resize", resize);
+    document.documentElement.style.overflow = "hidden";
+    behind.forEach((el) => (el.inert = true));
+    window.addEventListener("keydown", key);
+    desktop.addEventListener("change", close);
     return () => {
-      document.body.style.overflow = previous;
-      pauseScroll(false);
-      window.removeEventListener("keydown", keydown);
-      window.removeEventListener("resize", resize);
+      document.documentElement.style.overflow = "";
+      behind.forEach((el) => (el.inert = false));
+      window.removeEventListener("keydown", key);
+      desktop.removeEventListener("change", close);
     };
   }, [open]);
 
   return (
-    <>
-      <header className={`sc-header ${scrolled ? "is-scrolled" : ""} ${open ? "is-open" : ""}`}>
-        <div className="sc-header-inner">
-          <Wordmark />
+    <header className={`site-header ${scrolled ? "is-scrolled" : ""} ${open ? "is-open" : ""}`}>
+      <a className="skip-link" href="#top">Skip to content</a>
+      <div className="site-header-inner">
+        <Wordmark />
 
-          <nav className="sc-nav" aria-label="Main navigation">
-            {NAV.map(([title, href]) => (
-              <a
-                key={href}
-                href={href}
-                aria-current={path !== "/" && href.startsWith(path) ? "page" : undefined}
-              >
-                {title}
-              </a>
-            ))}
-          </nav>
+        <nav className="site-nav" aria-label="Main">
+          {NAV.map(([title, href]) => (
+            <a key={href} href={href} aria-current={current === href ? "page" : undefined}>{title}</a>
+          ))}
+        </nav>
 
-          <a className={`sc-cta ${path === "/contact" ? "is-hidden" : ""}`} href="/contact" tabIndex={path === "/contact" ? -1 : undefined} aria-hidden={path === "/contact" || undefined}>
-            Start a project
-            <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+        {current !== "/contact" && <a className="site-cta" href="/contact">Start a project</a>}
+
+        <button
+          type="button"
+          ref={toggle}
+          className="menu-toggle"
+          onClick={() => setOpen((value) => !value)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="site-menu"
+        >
+          <i />
+          <i />
+        </button>
+      </div>
+
+      <nav id="site-menu" className="site-menu" aria-label="Menu" inert={!open}>
+        {LINKS.map(([title, href], i) => (
+          <a key={href} href={href} style={{ "--i": i }} aria-current={current === href ? "page" : undefined} onClick={() => setOpen(false)}>
+            <span>{title}</span>
           </a>
-
-          <button
-            type="button"
-            ref={toggle}
-            className="sc-menu-toggle"
-            onClick={() => setOpen((value) => !value)}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="sc-mobile-menu"
-          >
-            {open ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
-          </button>
-        </div>
-      </header>
-
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            id="sc-mobile-menu"
-            className="sc-mobile-menu"
-            aria-label="Mobile navigation"
-            initial={reduced ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 0.3, ease: EASE }}
-          >
-            {[...NAV, ["Contact", "/contact"]].map(([title, href], index) => (
-              <motion.a
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                initial={reduced ? false : { opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduced ? 0 : 0.5, delay: reduced ? 0 : 0.05 + index * 0.05, ease: EASE }}
-              >
-                {title}
-                <ArrowUpRight size={26} strokeWidth={1.25} aria-hidden="true" />
-              </motion.a>
-            ))}
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </>
+        ))}
+      </nav>
+    </header>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="sc-footer">
-      <div className="sc-footer-inner">
-        <div className="sc-footer-top">
-          <div className="sc-footer-pitch">
-            <p>An independent studio designing and building websites for businesses that refuse to blend in.</p>
-            <a className="sc-footer-link" href="/contact">
-              Start a project
-              <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" />
-            </a>
-          </div>
-
-          <nav className="sc-footer-nav" aria-label="Footer navigation">
-            {[...NAV, ["Contact", "/contact"]].map(([title, href]) => (
+    <footer className="site-footer">
+      <div className="container">
+        <div className="site-footer-top">
+          <p>Websites treated as a craft.</p>
+          <nav aria-label="Footer">
+            {[...LINKS.slice(0, 4), ["MNGM Continuous", "/continuous"], LINKS[4]].map(([title, href]) => (
               <a key={href} href={href}>{title}</a>
             ))}
           </nav>
         </div>
-
-        <div className="sc-footer-mark" aria-hidden="true">
-          MNGM<span />
-        </div>
-
-        <div className="sc-footer-bottom">
-          <span>© {new Date().getFullYear()} MNGM Studios</span>
+        <div className="site-footer-bottom">
+          <span suppressHydrationWarning>© {new Date().getFullYear()} MNGM Studios</span>
           <span>Independent web studio, made in Utah</span>
-          <a href="#top" onClick={(event) => { event.preventDefault(); scrollToTop(); }}>
-            Back to top
-          </a>
+          <a href="#top">Back to top</a>
         </div>
       </div>
     </footer>

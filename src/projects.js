@@ -1,9 +1,22 @@
 
+/* Captures of the real, live sites, in public/work-media */
+const media = (slug) => ({
+  page: {
+    src: `/work-media/${slug}-page.webp`,
+    srcSet: `/work-media/${slug}-page-720.webp 720w, /work-media/${slug}-page.webp 1200w`,
+    sizes: "(max-width: 900px) 45vw, 55vw",
+    width: 1200,
+    height: 3000,
+  },
+  mobile: { src: `/work-media/${slug}-mobile.webp`, width: 468, height: 960 },
+});
+
 export const projects = [
   {
     title: "Guatemala Children's Project",
     shortName: "GCP",
     slug: "guatemala-childrens-project",
+    media: media("guatemala-childrens-project"),
     client: "Guatemala Children's Project",
     category: "Website",
     type: "client",
@@ -13,7 +26,7 @@ export const projects = [
     accent: "#d4b99b",
     background: "#e8e1d5",
 
-    logo: "https://guatemalachildrensproject.org/wp-content/uploads/2023/01/GCP-Logo-White-Circle150.png",
+    logo: "/work-media/guatemala-childrens-project-logo.webp",
     website: "https://guatemalachildrensproject.org",
 
     tagline: "Designed around a greater purpose.",
@@ -42,6 +55,7 @@ export const projects = [
     title: "MyLynkr",
     shortName: "MyLynkr",
     slug: "mylynkr",
+    media: media("mylynkr"),
     client: "MyLynkr",
     category: "Website",
     type: "internal",
@@ -51,7 +65,8 @@ export const projects = [
     accent: "#c3c8d0",
     background: "#101114",
 
-    logo: "https://www.mylynkr.com/images/mylynkr-logo.png",
+    logo: "/work-media/mylynkr-logo.webp",
+    logoBackground: "#101114",
     website: "https://mylynkr.com",
 
     tagline: "A more connected world.",
@@ -96,4 +111,13 @@ export function getFeaturedProjects() {
   return projects.filter(
     (project) => project.featured
   );
+}
+
+export function safeURL(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) ? url : null;
+  } catch {
+    return null;
+  }
 }

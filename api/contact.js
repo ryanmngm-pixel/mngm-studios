@@ -123,6 +123,15 @@ export default async function handler(req, res) {
       80
     );
 
+    const details = [
+      ["Business", cleanText(getField(body, "business"), 120)],
+      ["Phone", cleanText(getField(body, "phone"), 40)],
+      ["Current website", cleanText(getField(body, "currentSite"), 200)],
+      ["Needs", cleanText(getField(body, "siteType"), 120)],
+      ["Objectives", cleanText(getField(body, "objectives"), 400)],
+      ["Plan", cleanText(getField(body, "plan"), 120)],
+    ].filter(([, value]) => value);
+
     const demoEnabled =
       body.demoEnabled === true ||
       body.includeDemo === true ||
@@ -196,6 +205,11 @@ export default async function handler(req, res) {
               <p style="line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;">${safeMessage}</p>
             </div>
 
+            ${details.length ? `<div style="background:#1b1b1b;border:1px solid #303030;border-radius:12px;padding:24px;margin-top:16px;">
+              <h2 style="font-size:18px;margin-top:0;">Project Details</h2>
+              ${details.map(([label, value]) => `<p>${label}: <strong style="overflow-wrap:anywhere;">${escapeHtml(value)}</strong></p>`).join("")}
+            </div>` : ""}
+
             <div style="background:#1b1b1b;border:1px solid #303030;border-radius:12px;padding:24px;margin-top:16px;">
               <h2 style="font-size:18px;margin-top:0;">
                 Website Demo Preferences
@@ -225,6 +239,7 @@ export default async function handler(req, res) {
       "Message:",
       message,
       "",
+      ...(details.length ? ["Project Details", ...details.map(([label, value]) => `${label}: ${value}`), ""] : []),
       "Website Demo Preferences",
       `Demo requested: ${demoEnabled ? "Yes" : "No"}`,
       `Style: ${style || "Not selected"}`,

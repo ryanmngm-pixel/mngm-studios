@@ -1,0 +1,314 @@
+/* THE BUILD: sticky film, copy in normal flow above it */
+
+.build {
+  position: relative;
+  scroll-margin-top: 100px;
+}
+
+.build-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background: var(--night);
+}
+
+.build-film,
+.build-film picture,
+.build-film img,
+.build-film canvas,
+.build-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.build-film img,
+.build-film canvas {
+  object-fit: cover;
+  object-position: right center;
+}
+
+.build-film canvas {
+  opacity: 0;
+}
+
+.build-film canvas[data-ready] {
+  opacity: 1;
+}
+
+/* Keeps copy readable wherever the plates pass behind it */
+.build-shade {
+  background: linear-gradient(90deg, var(--night) 12%, rgba(6, 7, 12, 0) 46%);
+}
+
+.build-copy {
+  position: relative;
+  margin-top: -100vh;
+  margin-top: -100lvh;
+  pointer-events: none;
+}
+
+.build-copy a {
+  pointer-events: auto;
+}
+
+.build-block {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  scroll-margin-top: -66px;
+}
+
+.build-hero h1 {
+  font-size: var(--t-hero);
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+
+.build-hero h1 span {
+  display: block;
+}
+
+.build-hero p {
+  max-width: 34ch;
+  margin-top: clamp(24px, 3vw, 40px);
+  font-size: var(--t-lg);
+  color: var(--ash);
+}
+
+.build-hero .actions {
+  margin-top: clamp(28px, 3vw, 44px);
+  gap: 14px;
+}
+
+.build-chapter p {
+  max-width: 36ch;
+  font-size: var(--t-lg);
+  color: var(--ash);
+}
+
+.build-chapter .build-name {
+  margin-bottom: 18px;
+  font-size: var(--t-sm);
+  color: var(--bone);
+}
+
+.build-chapter h3 {
+  max-width: 11ch;
+  margin-bottom: 24px;
+  font-size: clamp(2.25rem, 4.4vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.build-chapter .link {
+  margin-top: 20px;
+}
+
+/* Where you are in the film, and a way out of it */
+
+.build-timeline {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding: 0 var(--gutter) 22px;
+  display: flex;
+  gap: 28px;
+  font-size: var(--t-xs);
+}
+
+.build-timeline a {
+  position: relative;
+  padding: 12px 0;
+  color: var(--ash);
+  transition: color 0.3s;
+}
+
+.build-timeline a::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--halo);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease);
+}
+
+.build-timeline a:hover,
+.build-stage[data-chapter="1"] a:nth-child(1),
+.build-stage[data-chapter="2"] a:nth-child(2),
+.build-stage[data-chapter="3"] a:nth-child(3),
+.build-stage[data-chapter="4"] a:nth-child(4),
+.build-stage[data-chapter="5"] a:nth-child(5) {
+  color: var(--bone);
+}
+
+.build-stage[data-chapter="1"] a:nth-child(1)::before,
+.build-stage[data-chapter="2"] a:nth-child(2)::before,
+.build-stage[data-chapter="3"] a:nth-child(3)::before,
+.build-stage[data-chapter="4"] a:nth-child(4)::before,
+.build-stage[data-chapter="5"] a:nth-child(5)::before {
+  transform: scaleX(1);
+}
+
+.build-timeline .build-skip {
+  margin-left: auto;
+}
+
+/* The copy layer covers the stage; let the timeline take clicks and focus above it */
+.build-stage:has(.build-timeline) {
+  z-index: 1;
+}
+
+.build-copy {
+  z-index: 2;
+}
+
+/* Tall screens: the film takes the top, copy sits underneath */
+@media (max-aspect-ratio: 21/20) {
+  .build-film {
+    inset: 0 0 auto;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    /* Short phones: lift the frame so the block clears the copy */
+    top: clamp(-12vw, calc(100svh - 190vw), 0px);
+    max-height: 100%;
+  }
+
+  .build-film img,
+  .build-film canvas {
+    object-position: center top;
+  }
+
+  .build-shade {
+    background: linear-gradient(180deg, rgba(6, 7, 12, 0) 38%, rgba(6, 7, 12, 0.82) 56%, var(--night) 70%);
+  }
+
+  .build-block {
+    align-items: flex-end;
+    padding-bottom: clamp(28px, 6svh, 72px);
+  }
+
+  /* Copy clears out before it would cross the object */
+  .build-block .container {
+    opacity: calc(1 - var(--gone, 0) * 3);
+  }
+
+  .build-hero h1 {
+    font-size: clamp(2.75rem, 13.4vw, 6.5rem);
+  }
+
+  .build-hero p,
+  .build-hero .actions {
+    margin-top: 20px;
+  }
+
+  .build-chapter h3 {
+    max-width: 14ch;
+    margin-bottom: 14px;
+    font-size: clamp(2rem, 9vw, 4rem);
+  }
+
+  .build-chapter .build-name {
+    margin-bottom: 12px;
+  }
+
+  .build-hero p,
+  .build-chapter p {
+    font-size: var(--t-md);
+    max-width: 42ch;
+  }
+
+  .build-timeline {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .build-hero .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Laptops with little height */
+@media (min-aspect-ratio: 21/20) and (max-height: 640px) {
+  .build-hero h1 {
+    font-size: clamp(2.5rem, 12vh, 4.5rem);
+  }
+
+  .build-chapter h3 {
+    font-size: clamp(1.75rem, 9vh, 3rem);
+  }
+
+  .build-timeline {
+    padding-bottom: 8px;
+  }
+}
+
+.features {
+  display: grid;
+  gap: clamp(96px, 12vw, 200px);
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 48px clamp(40px, 8vw, 140px);
+}
+
+.services .heading {
+  align-self: start;
+  position: sticky;
+  top: 120px;
+  margin: 0;
+}
+
+.services .heading h2 {
+  font-size: clamp(2.25rem, 3.4vw + 0.75rem, 3.75rem);
+}
+
+.service-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 8px 32px;
+  padding-block: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.service-list > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.service-list dt {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.service-list dd {
+  color: var(--ash);
+}
+
+@media (max-width: 960px) {
+  .services-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .services .heading {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .service-list > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

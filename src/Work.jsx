@@ -1,444 +1,192 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowUpRight, ArrowRight } from "lucide-react";
-
-import ParticleWorld from "./ParticleWorld";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
-import { EASE, LITE } from "./site";
-import { Tilt } from "./Depth";
-import { projects, getFeaturedProjects } from "./projects";
-import { getBrandAssets, getBrandInitials } from "./brandAssets";
-
+import { useScrollProgress } from "./hooks";
+import { projects, safeURL } from "./projects";
 import "./Work.css";
 
-const logoCache = new Map();
-
-function validURL(value) {
-  try {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) ? url : null;
-  } catch {
-    return null;
-  }
+function Shot({ media, alt, eager }) {
+  return (
+    <img
+      {...media}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+    />
+  );
 }
 
-/* Shared chrome, kept under the old names so existing pages keep working. */
-export const PortfolioHeader = SiteHeader;
-export const PortfolioFooter = SiteFooter;
+export function ProjectLogo({ project }) {
+  return (
+    <span className="project-logo" style={{ background: project.logoBackground }}>
+      <img src={project.logo} alt="" width="64" height="64" loading="lazy" decoding="async" />
+    </span>
+  );
+}
 
-/* PROJECT COVER (fallback art when a site can't be shown live) */
+export function VisitLink({ project, className = "link" }) {
+  const url = safeURL(project.website);
+  if (!url) return null;
+  return (
+    <a className={className} href={url.href} target="_blank" rel="noopener noreferrer">
+      Visit site <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
+      <span className="sr-only"> for {project.title} (opens in a new tab)</span>
+    </a>
+  );
+}
 
-export function ProjectCover({ project, eager = false }) {
-  const [failedCover, setFailedCover] = useState(null);
+/* Desktop and phone captures of the real site. The page inside the desktop frame travels as you scroll. */
+export function Devices({ project, eager }) {
+  const ref = useRef(null);
+  useScrollProgress(ref);
 
   return (
-    <div
-      className="pw-cover"
-      style={{
-        "--project-accent": project.accent || "#a5b2ff",
-        background: project.background || "#10131d",
-      }}
-    >
-      {project.cover && failedCover !== project.cover ? (
-        <img
-          src={project.cover}
-          alt={`${project.title} website`}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          onError={() => setFailedCover(project.cover)}
-        />
-      ) : (
-        <div className="pw-cover-placeholder">
-          <div className="pw-cover-wordmark">{project.title}</div>
-          <small>{project.tagline}</small>
+    <div className="devices" ref={ref}>
+      <div className="device device--desktop">
+        <div className="device-screen">
+          <Shot media={project.media.page} alt={`${project.title} website on a desktop screen`} eager={eager} />
         </div>
+      </div>
+      <div className="device device--phone">
+        <div className="device-screen">
+          <Shot media={project.media.mobile} alt={`${project.title} website on a phone`} eager={eager} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ProjectFeature({ project, flip = false, heading: Heading = "h3", eager }) {
+  return (
+    <article className={`feature ${flip ? "feature--flip" : ""}`}>
+      <a className="feature-media" href={`/work/${project.slug}`} tabIndex={-1} aria-hidden="true">
+        <Devices project={project} eager={eager} />
+      </a>
+      <div className="feature-copy">
+        <ProjectLogo project={project} />
+        <Heading>{project.title}</Heading>
+        <p>{project.description}</p>
+        <p className="feature-meta">
+          {project.type === "client" ? "Client work" : "Studio project"}, {project.year}. {project.services.join(", ")}.
+        </p>
+        <div className="actions">
+          <a className="link" href={`/work/${project.slug}`}>
+            View project <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span className="sr-only">: {project.title}</span>
+          </a>
+          <VisitLink project={project} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+const LIVE_WIDTH = 1440;
+
+function LiveFrame({ project, url }) {
+  const box = useRef(null);
+  const [size, setSize] = useState(null);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setSize({ width, height });
+    });
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // Desktop layout scaled to fit on large screens; the site's own phone layout on small ones
+  const scale = size && size.width > 640 ? size.width / LIVE_WIDTH : 1;
+
+  return (
+    <div className="viewer-live" ref={box}>
+      <p>Loading the live site…</p>
+      {size && (
+        <iframe
+          title={`${project.title}, live website`}
+          src={url.href}
+          sandbox="allow-scripts allow-same-origin"
+          referrerPolicy="no-referrer"
+          style={{ width: size.width / scale, height: size.height / scale, transform: `scale(${scale})` }}
+        />
       )}
     </div>
   );
 }
 
-/* AUTOMATIC BRAND LOGOS */
-
-function BrandLogo({ project }) {
-  const candidates = useMemo(() => getBrandAssets(project), [project]);
-  const cacheKey = JSON.stringify(candidates);
-
-  return (
-    <BrandLogoImage
-      key={cacheKey}
-      project={project}
-      candidates={candidates}
-      cacheKey={cacheKey}
-    />
-  );
-}
-
-function BrandLogoImage({ project, candidates, cacheKey }) {
-  const [cachedSource] = useState(() => logoCache.get(cacheKey) || "");
-  const [source, setSource] = useState(cachedSource);
-  const [loading, setLoading] = useState(!cachedSource && candidates.length > 0);
-
-  useEffect(() => {
-    if (cachedSource || candidates.length === 0) return;
-
-    let cancelled = false;
-    let currentImage = null;
-    let timeout = null;
-
-    function tryCandidate(index) {
-      if (cancelled) return;
-
-      if (index >= candidates.length) {
-        setLoading(false);
-        return;
-      }
-
-      const candidate = candidates[index];
-      const image = new window.Image();
-
-      currentImage = image;
-
-      let settled = false;
-
-      const next = () => {
-        if (settled || cancelled) return;
-
-        settled = true;
-
-        clearTimeout(timeout);
-
-        image.onload = null;
-        image.onerror = null;
-
-        tryCandidate(index + 1);
-      };
-
-      image.onload = () => {
-        if (settled || cancelled) return;
-
-        if (
-          image.naturalWidth < 32 ||
-          image.naturalHeight < 32
-        ) {
-          next();
-          return;
-        }
-
-        settled = true;
-
-        clearTimeout(timeout);
-
-        logoCache.set(cacheKey, candidate);
-
-        setSource(candidate);
-        setLoading(false);
-      };
-
-      image.onerror = next;
-
-      timeout = setTimeout(next, 3500);
-
-      image.referrerPolicy = "no-referrer";
-      image.src = candidate;
-    }
-
-    tryCandidate(0);
-
-    return () => {
-      cancelled = true;
-
-      clearTimeout(timeout);
-
-      if (currentImage) {
-        currentImage.onload = null;
-        currentImage.onerror = null;
-      }
-    };
-  }, [candidates, cacheKey, cachedSource]);
+/* Switch between captures and the real, running site. The live site loads only when asked for. */
+export function SiteViewer({ project }) {
+  const [view, setView] = useState("desktop");
+  const url = safeURL(project.website);
+  const views = [["desktop", "Desktop"], ["mobile", "Phone"], ...(url ? [["live", "Live site"]] : [])];
 
   return (
-    <div
-      className="pw-logo"
-      style={{
-        "--orb-background":
-          project.background || "#161616",
-
-        "--orb-accent":
-          project.accent || "#ffffff",
-      }}
-      aria-busy={loading}
-    >
-      
-      <AnimatePresence mode="wait">
-        {source ? (
-          <motion.img
-            key={source}
-            src={source}
-            alt=""
-            draggable="false"
-            initial={{
-              opacity: 0,
-              scale: 0.94,
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-            }}
-            exit={{
-              opacity: 0,
-            }}
-            transition={{
-              duration: 0.4,
-              ease: EASE,
-            }}
-            referrerPolicy="no-referrer"
-            onError={() => {
-              logoCache.delete(cacheKey);
-              setSource("");
-              setLoading(false);
-            }}
-          />
-        ) : (
-          <motion.span
-            key="fallback"
-            className="pw-logo-initials"
-            initial={{ opacity: 0 }}
-            animate={{
-              opacity: loading ? 0.45 : 1,
-            }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            {getBrandInitials(project)}
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-/* LIVE SITE FRAME
-   Renders the real website at desktop width (1440px) and scales it down
-   to fit, so every card shows the work exactly as visitors see it. */
-
-export function SiteFrame({ project, eager = false }) {
-  const url = validURL(project.preview || project.website);
-  const viewport = useRef(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const element = viewport.current;
-    if (!element) return;
-    const measure = () =>
-      setSize({ width: element.clientWidth, height: element.clientHeight });
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  const scale = size.width / 1440 || 0.5;
-
-  return (
-    <div className="pw-frame" style={{ "--project-accent": project.accent || "#a5b2ff" }}>
-      <div className="pw-frame-bar" aria-hidden="true">
-        <span className="pw-frame-dots"><i /><i /><i /></span>
-        <span className="pw-frame-address">{url ? url.hostname.replace(/^www\./, "") : project.title}</span>
-      </div>
-
-      <div className="pw-frame-viewport" ref={viewport}>
-        <ProjectCover project={project} eager={eager} />
-
-        {/* A static `cover` screenshot in projects.js takes priority over the live site */}
-        {url && !project.cover && size.width > 0 && (
-          <iframe
-            title={`${project.title} website`}
-            src={url.href}
-            className={`pw-frame-iframe ${loaded ? "is-loaded" : ""}`}
-            loading={eager ? "eager" : "lazy"}
-            sandbox="allow-scripts allow-same-origin"
-            referrerPolicy="no-referrer"
-            tabIndex={-1}
-            aria-hidden="true"
-            onLoad={() => setLoaded(true)}
-            style={{
-              width: 1440,
-              height: size.height / scale,
-              transform: `scale(${scale})`,
-            }}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-/* PROJECT CARD */
-
-/* The frame swings up out of the page as it scrolls into view. */
-function DepthFrame({ project, flip }) {
-  const reduced = useReducedMotion();
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center 0.6"] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [32, 0]);
-  const rotateY = useTransform(scrollYProgress, [0, 1], [flip ? 10 : -10, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [0.84, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.45], [0, 1]);
-
-  return (
-    <motion.div
-      ref={ref}
-      className="pw-depth"
-      style={reduced ? undefined : LITE ? { opacity } : { rotateX, rotateY, scale, opacity, transformPerspective: 1400 }}
-    >
-      <Tilt className="pw-tilt" track=".pw-card" max={6}>
-        <SiteFrame project={project} />
-      </Tilt>
-    </motion.div>
-  );
-}
-
-export function ProjectCard({ project, index = 0, layout = "grid" }) {
-  const reduced = useReducedMotion();
-  const website = validURL(project.website);
-
-  return (
-    <motion.article
-      className={`pw-card pw-card--${layout}`}
-      data-cursor="View project"
-      initial={reduced ? false : { opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: reduced ? 0 : 0.9, delay: reduced ? 0 : index * 0.08, ease: EASE }}
-    >
-      <DepthFrame project={project} flip={layout === "feature-flip" || index % 2 === 1} />
-
-      <div className="pw-card-body">
-        <div className="pw-card-heading">
-          <BrandLogo project={project} />
-          <div>
-            <h3>
-              <a href={`/work/${project.slug}`} className="pw-card-link">
-                {project.title}
-              </a>
-            </h3>
-            <p>{project.tagline}</p>
-          </div>
-        </div>
-
-        {layout.startsWith("feature") && <p className="pw-card-description">{project.description}</p>}
-
-        <ul className="pw-card-tags" aria-label="Services">
-          {project.services.map((service) => (
-            <li key={service}>{service}</li>
-          ))}
-          <li className="pw-card-year">{project.year}</li>
-        </ul>
-
-        <div className="pw-card-actions">
-          <span className="pw-card-case" aria-hidden="true">
-            View case study <ArrowRight size={16} strokeWidth={1.75} />
-          </span>
-          {website && (
-            <a
-              className="pw-card-visit"
-              data-cursor="Visit site"
-              href={website.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit site <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-/* HOMEPAGE WORK GRID */
-
-export function FeaturedWork() {
-  const featured = getFeaturedProjects();
-
-  return (
-    <div className="pw-featured-work">
-      <div className="pw-grid">
-        {featured.map((project, index) => (
-          <ProjectCard key={project.slug} project={project} index={index} />
+    <div className="viewer">
+      <fieldset className="viewer-tabs">
+        <legend className="sr-only">Choose a preview</legend>
+        {views.map(([value, label]) => (
+          <label key={value}>
+            <input type="radio" name="viewer" value={value} checked={view === value} onChange={() => setView(value)} />
+            <span>{label}</span>
+          </label>
         ))}
+      </fieldset>
+
+      <div className={`viewer-stage viewer-stage--${view}`} key={view}>
+        {view === "desktop" && (
+          <div className="viewer-scroll" tabIndex={0} role="group" aria-label={`${project.title}, scrollable page capture`}>
+            <Shot media={project.media.page} alt={`${project.title} website, full homepage`} eager />
+          </div>
+        )}
+        {view === "mobile" && (
+          <div className="device device--phone">
+            <div className="device-screen">
+              <Shot media={project.media.mobile} alt={`${project.title} website on a phone`} eager />
+            </div>
+          </div>
+        )}
+        {view === "live" && <LiveFrame project={project} url={url} />}
       </div>
     </div>
   );
 }
 
-/* CLOSING CTA (work + case study pages) */
-
-export function PortfolioCTA() {
+export function WorkCTA() {
   return (
-    <section className="pw-cta">
-      <div className="pw-container">
-        <div className="pw-cta-inner">
-          <h2>Your project could be the next one here.</h2>
-          <div className="pw-cta-side">
-            <p>Tell us what you're building. We'll come back with ideas, a plan, and a clear price.</p>
-            <a href="/contact" className="pw-button">
-              Start a project <ArrowUpRight size={18} strokeWidth={1.75} aria-hidden="true" />
-            </a>
-          </div>
+    <section className="section closing">
+      <div className="container">
+        <h2 data-reveal>Yours could be next.</h2>
+        <div className="closing-foot">
+          <p>Tell us what you're building. We'll come back with ideas, a plan, and a clear price.</p>
+          <a className="btn btn--solid btn--large" data-magnetic href="/contact">Start a project</a>
         </div>
       </div>
     </section>
   );
 }
 
-/* WORK PAGE */
-
 export default function Work() {
-  const reduced = useReducedMotion();
-
   return (
-    <div className="pw-site">
-      <ParticleWorld />
-      <SiteHeader />
-
-      <main className="pw-content" id="top">
-        <section className="pw-hero">
-          <div className="pw-container">
-            <motion.div
-              initial={reduced ? false : { opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduced ? 0 : 1, ease: EASE }}
-            >
-              <h1>Selected work</h1>
-              <p>
-                Websites for nonprofits, new brands, and growing businesses. Each one is shown live, exactly as
-                visitors see it today.
-              </p>
-            </motion.div>
+    <>
+      <SiteHeader current="/work" />
+      <main id="top">
+        <section className="page-hero">
+          <div className="container">
+            <h1>Our work</h1>
+            <p>A small collection, made carefully. Every capture is the real site, and every one is live to visit.</p>
           </div>
         </section>
-
-        <section className="pw-collection">
-          <div className="pw-container">
-            {projects.length ? (
-              <div className="pw-list">
-                {projects.map((project, index) => (
-                  <ProjectCard key={project.slug} project={project} index={0} layout={index % 2 ? "feature-flip" : "feature"} />
-                ))}
-              </div>
-            ) : (
-              <p className="pw-empty">New work is on the way.</p>
-            )}
+        <section className="section work-list">
+          <div className="container features">
+            {projects.map((project, i) => (
+              <ProjectFeature key={project.slug} project={project} flip={i % 2 === 1} heading="h2" eager={i === 0} />
+            ))}
           </div>
         </section>
-
-        <PortfolioCTA />
+        <WorkCTA />
       </main>
-
       <SiteFooter />
-    </div>
+    </>
   );
 }

@@ -1,16 +1,15 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import './Depth.css'
-import App from './App.jsx'
-import { CursorHalo } from './Depth.jsx'
-import { startSmoothScroll } from './smoothScroll.js'
+import { StrictMode } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.jsx";
 
-startSmoothScroll()
-
-createRoot(document.getElementById('root')).render(
+const root = document.getElementById("root");
+const app = (
   <StrictMode>
-    <App />
-    <CursorHalo />
-  </StrictMode>,
-)
+    <App path={window.location.pathname} />
+  </StrictMode>
+);
+
+// Built pages arrive as finished HTML; the dev server starts empty.
+if (root.firstElementChild) hydrateRoot(root, app);
+else createRoot(root).render(app);
