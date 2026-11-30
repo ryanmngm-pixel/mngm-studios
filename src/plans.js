@@ -31,7 +31,7 @@ export const PACKAGES = [
   },
 ];
 
-/* PROPOSED TERMS, awaiting owner approval before launch. */
+/* Terms approved by the owner, November 30, 2026. */
 export const CONTINUOUS = {
   id: "continuous",
   name: "MNGM Continuous",
