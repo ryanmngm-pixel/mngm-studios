@@ -152,8 +152,8 @@ export function pageHead(page) {
 
   if (page.preloadFilm)
     tags.push(
-      '<link rel="preload" as="image" type="image/webp" href="/build/v1/tall-0.webp" media="(max-aspect-ratio: 21/20)" fetchpriority="high" />',
-      '<link rel="preload" as="image" type="image/webp" href="/build/v1/wide-0.webp" media="not all and (max-aspect-ratio: 21/20)" fetchpriority="high" />'
+      '<link rel="preload" as="image" type="image/webp" href="/build/v2/tall.webp" media="(max-aspect-ratio: 21/20)" fetchpriority="high" />',
+      '<link rel="preload" as="image" type="image/webp" href="/build/v2/wide.webp" media="not all and (max-aspect-ratio: 21/20)" fetchpriority="high" />'
     );
 
   if (page.schema) {

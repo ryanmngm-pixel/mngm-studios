@@ -14,18 +14,19 @@ npm run lint
 - **Prices, plan terms, what's included:** `src/plans.js`
 - **Portfolio:** `src/projects.js`, captures in `public/work-media`
 - **Page titles, descriptions, structured data, sitemap:** `src/seo.js`
-- **The scroll film:** `src/BuildStage.jsx`, `src/sequence.js`, files in `public/build/v1`
+- **The 3D model:** `src/BuildStage.jsx`, `src/buildScene.js`, files in `public/build/v2`
 - **Blender source:** `blender/`
 
-## Re-rendering the film
+## Changing the 3D model
 
-The scene is built entirely by script, with no downloaded models or textures. It needs Blender 4.5's Python module (`pip install bpy==4.5.17 pillow`, Python 3.11) and a TTF of Bricolage Grotesque in `MNGM_FONT`.
+The model is built entirely by script in Blender, with no downloaded models or textures, and drawn live on the site with three.js. It needs Blender 4.5's Python module (`pip install bpy==4.5.17 pillow`, Python 3.11) and a TTF of Bricolage Grotesque in `MNGM_FONT`.
 
 ```
-PY=python MNGM_OUT=/tmp/film ./blender/render.sh      # resumable, memory-guarded
-python blender/pack.py /tmp/film public/build/v1
+MNGM_OUT=/tmp/out python blender/scene.py export public/build/v2
 ```
 
-Files under `/build/v1` are cached for a year. After re-rendering, rename the folder to `v2` and update `BASE` in `src/BuildStage.jsx`, the preloads in `src/seo.js`, and `vercel.json`.
+That writes `build.mesh` and six `ao-*.png` files in `MNGM_OUT`; tile those 3 by 2 at 512x320 into `ao.webp`. `wide.webp` and `tall.webp` are captures of the live hero, shown until the model is ready. The camera path (`KEYS`) lives in both `scene.py` and `buildScene.js`.
+
+Files under `/build/v2` are cached for a year. After changing them, rename the folder to `v3` and update `BASE` in `src/BuildStage.jsx`, the preloads in `src/seo.js`, and `vercel.json`.
 
 Fonts (Bricolage Grotesque, Geist) are self-hosted under the SIL Open Font License.

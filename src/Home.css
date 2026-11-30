@@ -15,48 +15,50 @@
 }
 
 .build-film,
-.build-film picture,
-.build-film img,
-.build-film canvas,
-.build-shade {
+.build-film canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.build-film img,
-.build-film canvas {
-  object-fit: cover;
-  object-position: right center;
+/* The still occupies the same picture area the model is drawn in (pictureArea in BuildStage.jsx) */
+.build-film img {
+  --w: min(86vw, 150vh);
+  position: absolute;
+  width: var(--w);
+  height: auto;
+  max-width: none;
+  right: calc(max(100vw - 1704px, 0px) * 0.3);
+  top: calc((100% - var(--w) / 1.6) * 0.44);
+  transition: opacity 0.4s 0.2s;
 }
 
-/* Landscape: the object keeps to the right, clear of the copy */
-@media (min-aspect-ratio: 21/20) {
-  .build-film {
-    scale: 0.86;
-    transform-origin: 100% 42%;
-    mask-image: linear-gradient(transparent, #000 6%, #000 80%, transparent 97%);
-  }
+/* Plates fade out before they reach the chapter links */
+.build-film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--night) 9%, rgba(6, 7, 12, 0) 22%);
 }
 
-@media (min-aspect-ratio: 21/20) and (max-aspect-ratio: 3/2) {
-  .build-film {
-    scale: 0.72;
+@media (max-aspect-ratio: 3/2) {
+  .build-film img {
+    --w: min(76vw, 150vh);
   }
 }
 
 .build-film canvas {
   opacity: 0;
+  transition: opacity 0.5s;
 }
 
 .build-film canvas[data-ready] {
   opacity: 1;
 }
 
-/* Keeps copy readable wherever the plates pass behind it */
-.build-shade {
-  background: linear-gradient(90deg, var(--night) 30%, rgba(6, 7, 12, 0) 48%);
+.build-film:has(canvas[data-ready]) img {
+  opacity: 0;
 }
 
 .build-copy {
@@ -193,22 +195,19 @@
 
 /* Tall screens: the film takes the top, copy sits underneath */
 @media (max-aspect-ratio: 21/20) {
-  .build-film {
-    inset: 0 0 auto;
-    height: auto;
-    aspect-ratio: 3 / 4;
-    /* Short phones: lift the frame so the block clears the copy */
-    top: clamp(-12vw, calc(100svh - 190vw), 0px);
-    max-height: 100%;
+  .build-film img {
+    --w: min(100vw, 82vh);
+    right: auto;
+    left: calc((100vw - var(--w)) / 2);
+    top: clamp(-12vw, calc(100% - 190vw), 0px);
   }
 
-  .build-film img,
-  .build-film canvas {
-    object-position: center top;
-  }
-
-  .build-shade {
-    background: linear-gradient(180deg, rgba(6, 7, 12, 0) 38%, rgba(6, 7, 12, 0.82) 56%, var(--night) 70%);
+  /* Copy sits on solid ground even when plates reach this low */
+  .build-film::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6, 7, 12, 0) 46%, rgba(6, 7, 12, 0.85) 60%, var(--night) 70%);
   }
 
   .build-block {

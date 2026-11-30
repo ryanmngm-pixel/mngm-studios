@@ -8,7 +8,8 @@ period in "MNGM.") runs through every layer.
 Everything is procedural: no downloaded models or textures.
 
     python scene.py preview 0 60 120          # quick low-res stills
-    python scene.py frames desktop 0 10       # render frames 0..9
+    python scene.py export ../public/build/v2  # model and occlusion for the website
+    python scene.py frames desktop 0 10       # full-quality film frames 0..9
     python scene.py save                      # write mngm-build.blend
 
 Runs under the `bpy` module or `blender -b -P scene.py -- <args>`.
@@ -116,7 +117,7 @@ def link(ob, parent, mat):
 
 def slab(name, parent, mat, w, d, h, at=(0, 0, 0), r=0.10, bevel=0.012, hole=None):
     """Rounded-rectangle plate. `hole` = (w, d, r) cuts a rounded window through it."""
-    def outline(w, d, r, n=7):
+    def outline(w, d, r, n=10 if w > 2 else 3):
         pts = []
         for cx, cy, start in ((w/2-r, d/2-r, 0), (-w/2+r, d/2-r, 90), (-w/2+r, -d/2+r, 180), (w/2-r, -d/2+r, 270)):
             for i in range(n + 1):
@@ -440,6 +441,86 @@ class Build:
         bpy.ops.render.render(write_still=True)
 
 
+# ------------------------------------------------------------------- export
+
+def export(b, dst):
+    """
+    Compact mesh for the website (src/buildScene.js reads it):
+      gzip( uint32 header length | JSON | int16 xyz(+pad) | int8 normal(+pad) | uint32 index )
+    plus one top-down occlusion map per layer.
+    """
+    import gzip, json, struct
+    from array import array
+    os.makedirs(dst, exist_ok=True)
+    dg = bpy.context.evaluated_depsgraph_get()
+    scale = 32767 / 2.2
+    pos, nor, idx, parts, base = array("h"), array("b"), array("I"), [], 0
+
+    groups = {}
+    for ob in bpy.context.scene.objects:
+        if ob.type not in {"MESH", "FONT"} or not ob.parent or ob.name in {"Pin"}:
+            continue
+        layer = b.layers.index(ob.parent) if ob.parent in b.layers else None
+        if layer is None:
+            continue
+        groups.setdefault((layer, ob.data.materials[0].name), []).append(ob)
+
+    for (layer, mat), obs in sorted(groups.items()):
+        seen, start = {}, len(idx)
+        inv = b.layers[layer].matrix_world.inverted()
+        for ob in obs:
+            me = ob.evaluated_get(dg).to_mesh()
+            me.calc_loop_triangles()
+            m = inv @ ob.matrix_world
+            n3 = m.to_3x3().inverted().transposed()
+            for tri in me.loop_triangles:
+                for li in tri.loops:
+                    co = m @ me.vertices[me.loops[li].vertex_index].co
+                    n = (n3 @ me.corner_normals[li].vector).normalized()
+                    key = (*(round(c * scale) for c in co), *(round(c * 127) for c in n))
+                    i = seen.get(key)
+                    if i is None:
+                        i = seen[key] = base + len(seen)
+                        pos.extend((*key[:3], 0))
+                        nor.extend((*key[3:], 0))
+                    idx.append(i)
+            ob.evaluated_get(dg).to_mesh_clear()
+        parts.append({"layer": layer, "material": mat, "start": start, "count": len(idx) - start})
+        base += len(seen)
+
+    head = json.dumps({"scale": 1 / scale, "vertices": base, "indices": len(idx), "parts": parts}).encode()
+    head += b" " * (-len(head) % 4)
+    raw = struct.pack("<I", len(head)) + head + pos.tobytes() + nor.tobytes() + idx.tobytes()
+    path = os.path.join(dst, "build.mesh")
+    with open(path, "wb") as f:
+        f.write(gzip.compress(raw, 9, mtime=0))
+    print("EXPORT", base, "verts", len(idx) // 3, "tris", len(raw) // 1024, "KB raw", os.path.getsize(path) // 1024, "KB gz", len(parts), "parts")
+
+    # Occlusion: each layer alone, white, under an even sky, seen from straight above
+    white = principled("White", (1, 1, 1), 0, 1)
+    sc = b.sc
+    b.setup((768, 480), 64)
+    sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.exposure = "Standard", "None", 0
+    sc.render.film_transparent = False
+    sc.world.node_tree.nodes["Background"].inputs[0].default_value = (1, 1, 1, 1)
+    sc.cycles.diffuse_bounces = 1
+    for li in (b.key, b.rim, b.rim2, b.focus, b.edge):
+        li.hide_render = True
+    b.pin.hide_render = True
+    b.cam.data.type = "ORTHO"
+    b.cam.data.ortho_scale = W
+    b.cam.data.shift_x = b.cam.data.shift_y = 0
+    b.cam.location, b.cam.rotation_euler = (0, 0, 5), (0, 0, 0)
+    sc.view_layers[0].material_override = white
+    for n, layer in enumerate(b.layers):
+        layer.location.z = 0
+        for m, other in enumerate(b.layers):
+            for ob in other.children:
+                ob.hide_render = m != n
+        sc.render.filepath = os.path.join(OUT, f"ao-{n}.png")
+        bpy.ops.render.render(write_still=True)
+
+
 def main(argv):
     os.makedirs(OUT, exist_ok=True)
     mode = argv[0] if argv else "save"
@@ -458,6 +539,8 @@ def main(argv):
             path = os.path.join(OUT, kind, f"{f:03d}.png")
             if not os.path.exists(path):
                 b.render(f / (n - 1), kind, path)
+    elif mode == "export":
+        export(b, argv[1])
     elif mode == "save":
         b.setup(SIZE["desktop"], 48)
         b.sc.frame_end = FRAMES["desktop"] - 1
