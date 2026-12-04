@@ -1,7 +1,32 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CONTINUOUS, PACKAGES, firstYearTotal, priceLabel, usd } from "./plans";
 import "./Pricing.css";
+
+// A block of the eye's characters behind each price, denser for each step up: the tier, printed.
+// Deterministic (no Math.random) so the prerendered HTML and the client agree.
+const RAMP = " .,:;-=+*x#%@";
+function glyphField(density, seed, cols = 46, rows = 11) {
+  let out = "";
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const n = Math.sin(i * 12.9898 + j * 78.233 + seed * 37.719) * 43758.5453;
+      const fall = Math.max(0, 1 - Math.hypot((cols - i) / cols, j / rows) * 0.9); // densest in the top right
+      const v = density * fall * (0.55 + 0.45 * (n - Math.floor(n)));
+      out += RAMP[Math.min(RAMP.length - 1, Math.floor(v * RAMP.length))];
+    }
+    out += "\n";
+  }
+  return out;
+}
+
+function GlyphField({ density, seed }) {
+  return (
+    <pre className="glyph-field" aria-hidden="true">
+      {glyphField(density, seed)}
+    </pre>
+  );
+}
 
 export function ContinuousTerms() {
   return (
@@ -64,8 +89,9 @@ export default function Pricing() {
 
         <div className="pricing-panel" hidden={mode !== "once"}>
           <div className="plans">
-            {PACKAGES.map((plan) => (
+            {PACKAGES.map((plan, i) => (
               <article className="plan" key={plan.id}>
+                <GlyphField density={0.45 + i * 0.4} seed={i + 1} />
                 <h3>{plan.name}</h3>
                 <p className="plan-price">
                   <small>{plan.prefix}</small>
@@ -75,7 +101,7 @@ export default function Pricing() {
                 <ul>
                   {plan.features.map((feature) => (
                     <li key={feature}>
-                      <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <span aria-hidden="true">+</span>
                       {feature}
                     </li>
                   ))}
@@ -96,6 +122,7 @@ export default function Pricing() {
         <div className="pricing-panel" hidden={mode !== "monthly"}>
           <div className="partner">
             <div className="partner-lead">
+              <GlyphField density={1.5} seed={7} />
               <h3>{CONTINUOUS.name}</h3>
               <p className="partner-tagline">{CONTINUOUS.tagline}</p>
               <p className="partner-price">
