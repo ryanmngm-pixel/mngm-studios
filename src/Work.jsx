@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { SiteHeader, SiteFooter } from "./SiteChrome";
+import { ClosingEye, SiteHeader, SiteFooter } from "./SiteChrome";
 import { useScrollProgress } from "./hooks";
 import { projects, safeURL } from "./projects";
 import "./Work.css";
@@ -155,6 +155,7 @@ export function SiteViewer({ project }) {
 export function WorkCTA() {
   return (
     <section className="section closing">
+      <ClosingEye />
       <div className="container">
         <h2 data-reveal>Yours could be next.</h2>
         <div className="closing-foot">

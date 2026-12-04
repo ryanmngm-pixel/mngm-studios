@@ -242,13 +242,13 @@ export async function createBuild(canvas, { base, signal, onLost }) {
     "Brushed aluminium": standard([0.6, 0.61, 0.63], 1, 0.42, { roughnessMap: brushed }),
     "Dark anodised": standard([0.085, 0.088, 0.098], 1, 0.46, { roughnessMap: brushed }),
     "Bone ceramic": standard([0.74, 0.73, 0.69], 0, 0.42),
-    "Frosted glass": standard([0.13, 0.15, 0.2], 0, 0.38),
+    "Frosted glass": standard([0.15, 0.13, 0.135], 0, 0.38),
     "Screen glass": standard([0.004, 0.004, 0.005], 0, 0.16, { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 }),
     "Pin of light": new MeshBasicMaterial({ toneMapped: false }),
     "UI bone": screen([0.85, 0.83, 0.78]),
     "UI ash": screen([0.2, 0.2, 0.22]),
   };
-  materials["Pin of light"].color.setRGB(0.56, 0.63, 1.0);
+  materials["Pin of light"].color.setRGB(1.0, 0.09, 0.2); // the crimson of --halo
 
   // Geometry shared by every part
   const { head } = mesh;

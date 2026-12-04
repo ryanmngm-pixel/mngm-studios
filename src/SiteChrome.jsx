@@ -2,6 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { NAV } from "./site";
 import "./SiteChrome.css";
 
+/* The eye from the intro, watching from behind the closing call to action. Drawn only in the browser. */
+export function ClosingEye() {
+  const canvas = useRef(null);
+  useEffect(() => {
+    let stop;
+    let gone = false;
+    import("./closingEye.js").then((m) => !gone && (stop = m.default(canvas.current)));
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
+  return <canvas ref={canvas} className="closing-eye" aria-hidden="true" />;
+}
+
 function Wordmark() {
   return (
     <a href="/" className="wordmark" aria-label="MNGM Studios home">

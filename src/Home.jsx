@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
-import { SiteHeader, SiteFooter } from "./SiteChrome";
+import { ClosingEye, SiteHeader, SiteFooter } from "./SiteChrome";
 import BuildStage from "./BuildStage";
 import Pricing from "./Pricing";
 import { ProjectFeature } from "./Work";
@@ -150,6 +150,7 @@ export default function Home() {
         <Pricing />
 
         <section id="contact" className="section closing">
+          <ClosingEye />
           <div className="container">
             <h2 data-reveal>Tell us what you're building.</h2>
             <div className="closing-foot">

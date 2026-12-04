@@ -13,3 +13,5 @@ const app = (
 // Built pages arrive as finished HTML; the dev server starts empty.
 if (root.firstElementChild) hydrateRoot(root, app);
 else createRoot(root).render(app);
+
+if (document.documentElement.classList.contains("eye-intro")) import("./eyeIntro.js").then((m) => m.default());
