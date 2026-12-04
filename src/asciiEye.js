@@ -2,6 +2,7 @@
 // alone, and blinks now and then. Used by the homepage intro (eyeIntro.js) and the closing sections (closingEye.js).
 
 const RAMP = " .,:;-=+*x#%@";
+const GLYPHS = RAMP + "\\/|";
 const PALETTES = ["238,237,232", "236,36,64", "128,124,136"]; // bone, crimson (--halo), ash
 const LEVELS = 4;
 const STYLES = PALETTES.flatMap((p) => Array.from({ length: LEVELS }, (_, k) => `rgba(${p},${0.3 + (0.7 * k) / (LEVELS - 1)})`));
@@ -27,6 +28,7 @@ export function lids(u, open) {
 
 // One cell: [brightness 0..1, palette, character?] — or null where whatever is behind shows through.
 function shade(u, v, s, n) {
+  if (0.5625 * u * u + 1.69 * v * v > 3.8) return null; // far skin always rounds to a blank glyph; skip the maths
   const [top, bot, f] = lids(u, s.open);
   const inside = Math.abs(u) < 1 && v > top && v < bot;
 
@@ -76,6 +78,7 @@ export function createEye(canvas, cell = 8) {
   let lastR = 1;
   let nextBlink = 2500;
   let nextLook = 0;
+  let atlas = null;
 
   function size(w, h) {
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -87,6 +90,18 @@ export function createEye(canvas, cell = 8) {
     rows = Math.ceil(H / ch);
     shift.length = rows;
     shift.fill(0);
+    // Every glyph in every colour, drawn once; frames copy from here, which is far cheaper than fillText.
+    atlas = document.createElement("canvas");
+    atlas.width = Math.ceil(GLYPHS.length * cw * dpr);
+    atlas.height = Math.ceil(STYLES.length * ch * dpr);
+    const a = atlas.getContext("2d");
+    a.scale(dpr, dpr);
+    a.font = `${ch - 2}px ui-monospace, Menlo, Consolas, monospace`;
+    a.textBaseline = "top";
+    STYLES.forEach((st, k) => {
+      a.fillStyle = st;
+      for (let g = 0; g < GLYPHS.length; g++) a.fillText(GLYPHS[g], g * cw, k * ch);
+    });
   }
 
   // Point the eye at (x, y), in pixels from the eye's centre.
@@ -136,9 +151,9 @@ export function createEye(canvas, cell = 8) {
       ctx.globalCompositeOperation = "source-over";
     }
 
-    ctx.font = `${ch - 2}px ui-monospace, Menlo, Consolas, monospace`;
-    ctx.textBaseline = "top";
-    const buckets = STYLES.map(() => []);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const gw = cw * dpr;
+    const gh = ch * dpr;
     for (let j = 0; j < rows; j++) {
       const y = j * ch;
       const v = (y + ch / 2 - cy) / R;
@@ -147,15 +162,12 @@ export function createEye(canvas, cell = 8) {
         const cell = shade((x + cw / 2 - cx) / R, v, s, hash(i, j, tq));
         if (!cell) continue;
         const lum = clamp(cell[0], 0, 1);
-        const c = cell[2] || RAMP[Math.round(lum * (RAMP.length - 1))];
-        if (c === " ") continue;
-        buckets[cell[1] * LEVELS + Math.min(LEVELS - 1, Math.floor(lum * LEVELS))].push(c, i * cw, y);
+        const g = cell[2] ? GLYPHS.indexOf(cell[2]) : Math.round(lum * (RAMP.length - 1));
+        if (g === 0) continue;
+        const k = cell[1] * LEVELS + Math.min(LEVELS - 1, Math.floor(lum * LEVELS));
+        ctx.drawImage(atlas, g * gw, k * gh, gw, gh, i * gw, j * gh, gw, gh);
       }
     }
-    buckets.forEach((b, k) => {
-      ctx.fillStyle = STYLES[k];
-      for (let n = 0; n < b.length; n += 3) ctx.fillText(b[n], b[n + 1], b[n + 2]);
-    });
   }
 
   return { s, size, look, live, draw };

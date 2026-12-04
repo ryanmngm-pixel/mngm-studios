@@ -21,7 +21,7 @@ export default function eyeIntro() {
   layer.focus({ preventScroll: true });
 
   const canvas = layer.querySelector("canvas");
-  const eye = createEye(canvas, innerWidth < 700 ? 6 : 8);
+  const eye = createEye(canvas, innerWidth < 700 ? 4 : 5);
   let phase = "idle";
   let phaseAt = 0;
   let raf = 0;

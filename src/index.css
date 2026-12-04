@@ -1,6 +1,6 @@
 /*
   MNGM Studios.
-  Photocopied: true black, bone type, hairlines, a grain over everything, and one crimson,
+  Printed in characters, like the eye: true black, bone monospace type, a grain over everything, and one crimson,
   the eye's iris. --halo is that crimson: the pin of light, focus, selection, and little else.
 */
 
@@ -12,17 +12,17 @@
 }
 
 @font-face {
-  font-family: "Geist";
-  src: url("./assets/fonts/geist.woff2") format("woff2");
+  font-family: "Geist Mono";
+  src: url("./assets/fonts/geist-mono.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 
-/* Arial, resized to Geist's and Bricolage's proportions, so swapping fonts doesn't move the page */
+/* Local fonts resized to Geist Mono's and Bricolage's proportions, so swapping fonts doesn't move the page */
 @font-face {
-  font-family: "Geist fallback";
-  src: local("Arial");
-  size-adjust: 104%;
+  font-family: "Geist Mono fallback";
+  src: local("Menlo"), local("Consolas"), local("Courier New");
+  size-adjust: 100%;
 }
 
 @font-face {
@@ -42,7 +42,7 @@
   --alert: #ff9b8f;
 
   --font-display: "Bricolage", "Bricolage fallback", Arial, sans-serif;
-  --font-body: "Geist", "Geist fallback", Arial, sans-serif;
+  --font-body: "Geist Mono", "Geist Mono fallback", ui-monospace, monospace;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --gutter: clamp(20px, 4.4vw, 72px);

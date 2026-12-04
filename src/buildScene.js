@@ -29,7 +29,12 @@ import {
   TextureLoader,
   Vector3,
   WebGLRenderer,
+  WebGLRenderTarget,
   AdditiveBlending,
+  HalfFloatType,
+  LinearFilter,
+  ShaderMaterial,
+  Vector2,
 } from "three";
 
 const PITCH = 0.178;
@@ -37,7 +42,7 @@ const SPREAD = 1.22;
 const PIN = [1.74, -0.99];
 const W = 4;
 const D = 2.5;
-const HALO = [0.22, 0.3, 1.0];
+const HALO = [1.0, 0.09, 0.2]; // the eye's crimson (--halo)
 
 // explode, azimuth, elevation, distance, focus height (in layers), screen light, key light
 const KEYS = [
@@ -207,6 +212,77 @@ function studio(renderer) {
   return target;
 }
 
+// Second pass: the finished frame is reprinted in text characters, like the eye (src/asciiEye.js).
+// Each 5×9 px cell takes the colour under its centre and picks a glyph by how bright it is.
+const RAMP = " .,:;-=+*x#%@";
+function asciiPass() {
+  const g = document.createElement("canvas");
+  g.width = RAMP.length * 20;
+  g.height = 36;
+  const c = g.getContext("2d");
+  c.fillStyle = "#fff";
+  c.font = "32px ui-monospace, Menlo, Consolas, monospace";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  [...RAMP].forEach((ch, i) => c.fillText(ch, i * 20 + 10, 19));
+  const glyphs = new CanvasTexture(g);
+  glyphs.minFilter = LinearFilter; // no mipmaps: they'd seam at every cell edge
+  glyphs.generateMipmaps = false;
+
+  const target = new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType });
+  const material = new ShaderMaterial({
+    uniforms: { frame: { value: target.texture }, glyphs: { value: glyphs }, cell: { value: new Vector2() }, size: { value: new Vector2() } },
+    vertexShader: "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: `
+      uniform sampler2D frame, glyphs;
+      uniform vec2 cell, size;
+      void main() {
+        vec2 c = floor(gl_FragCoord.xy / cell);
+        vec4 s = texture2D(frame, (c + 0.5) * cell / size);
+        if (s.a < 0.02) discard;
+        vec3 col = toneMapping(s.rgb / s.a);
+        float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+        float level = floor(clamp(pow(l, 0.5) * 1.35, 0.0, 1.0) * ${RAMP.length - 1}.0 + 0.5);
+        vec2 f = fract(gl_FragCoord.xy / cell);
+        float ink = texture2D(glyphs, vec2((level + f.x) / ${RAMP.length}.0, f.y)).r * s.a;
+        // keep the hue (the crimson pin stays crimson) but never let a printed glyph go darker than ash
+        gl_FragColor = vec4(col / max(max(col.r, max(col.g, col.b)), 1e-4) * mix(0.6, 1.0, sqrt(l)), 1.0);
+        #include <colorspace_fragment>
+        gl_FragColor = vec4(gl_FragColor.rgb * ink, ink);
+      }`,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const quad = new Mesh(new PlaneGeometry(2, 2), material);
+  quad.frustumCulled = false;
+  const scene = new Scene().add(quad);
+  const px = new Vector2();
+  return {
+    resize(renderer, ratio) {
+      renderer.getDrawingBufferSize(px);
+      target.setSize(px.x, px.y);
+      material.uniforms.size.value.copy(px);
+      material.uniforms.cell.value.set(5 * ratio, 9 * ratio);
+    },
+    render(renderer, world, camera) {
+      renderer.setRenderTarget(target);
+      renderer.render(world, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(scene, camera);
+    },
+    // The model draws into the target, not the screen, so its shaders must be compiled for that
+    warm(renderer, world, camera) {
+      renderer.setRenderTarget(target);
+      const model = renderer.compileAsync(world, camera);
+      renderer.setRenderTarget(null);
+      return Promise.all([model, renderer.compileAsync(scene, camera)]);
+    },
+    dispose() {
+      [target, glyphs, material, quad.geometry].forEach((x) => x.dispose());
+    },
+  };
+}
+
 export async function createBuild(canvas, { base, signal, onLost }) {
   const [mesh, ao] = await Promise.all([
     loadMesh(base + "/build.mesh", signal),
@@ -223,6 +299,7 @@ export async function createBuild(canvas, { base, signal, onLost }) {
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
+  const ascii = asciiPass();
   const environment = studio(renderer);
   
   const brushed = grain();
@@ -348,6 +425,7 @@ export async function createBuild(canvas, { base, signal, onLost }) {
       ratio = pixelRatio;
       renderer.setPixelRatio(ratio);
       renderer.setSize(width, height, false);
+      ascii.resize(renderer, ratio);
       frame = rect;
       camera.aspect = rect.width / rect.height;
       // 50 mm lens on a 36 mm sensor, measured across the width
@@ -385,11 +463,11 @@ export async function createBuild(canvas, { base, signal, onLost }) {
         if (name === "UI bone") material.emissiveIntensity = 1.05 * ui;
         else if (name === "UI ash") material.emissiveIntensity = ui;
       }
-      renderer.render(scene, camera);
+      ascii.render(renderer, scene, camera);
     },
 
     /* Compile every shader off the main path before the first visible frame */
-    warm: () => renderer.compileAsync(scene, camera),
+    warm: () => ascii.warm(renderer, scene, camera),
 
     dispose() {
       canvas.removeEventListener("webglcontextlost", lost);
@@ -397,6 +475,7 @@ export async function createBuild(canvas, { base, signal, onLost }) {
       for (const [, material] of used) material.dispose();
       [ao, brushed, glow.map, environment].forEach((t) => t.dispose());
       glow.dispose();
+      ascii.dispose();
       sun.shadow.map?.dispose();
       renderer.dispose();
     },

@@ -5,7 +5,7 @@ import { createEye } from "./asciiEye";
 export default function closingEye(canvas) {
   const section = canvas.parentElement;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const eye = createEye(canvas, 7);
+  const eye = createEye(canvas, innerWidth < 700 ? 4 : 5);
   let raf = 0;
   let visible = false;
   let W = 0;
