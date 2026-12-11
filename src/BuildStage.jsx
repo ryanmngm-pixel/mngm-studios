@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useMedia } from "./hooks";
+import { light } from "./light";
 
 /* Made in Blender: see /blender. Bump the version when re-exporting. */
 const BASE = "/build/v2";
@@ -59,6 +60,7 @@ export default function BuildStage({ trackRef }) {
       const { clientWidth: w, clientHeight: h } = box;
       if (!build) return;
       build.resize(w, h, pictureArea(w, h, tall), ratio);
+      light.pin = build.pin(1); // where the light leaves the model once the build is done (lightTrace.js)
       build.render(current); // resizing clears the canvas; never show it empty
     };
 
@@ -147,6 +149,7 @@ export default function BuildStage({ trackRef }) {
       observer.disconnect();
       sizes.disconnect();
       build?.dispose();
+      light.pin = null;
       delete el.dataset.ready;
     };
   }, [tall, reduced, trackRef]);

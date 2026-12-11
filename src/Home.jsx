@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { ClosingEye, SiteHeader, SiteFooter } from "./SiteChrome";
 import BuildStage from "./BuildStage";
@@ -101,7 +101,24 @@ function Build() {
   );
 }
 
+/* When the build ends, its pin of light follows the scroll to the bottom of the page (lightTrace.js) */
+function useLight() {
+  useEffect(() => {
+    let stop;
+    let gone = false;
+    const begin = () => import("./lightTrace.js").then((m) => !gone && (stop = m.default()));
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin, { once: true });
+    return () => {
+      gone = true;
+      window.removeEventListener("load", begin);
+      stop?.();
+    };
+  }, []);
+}
+
 export default function Home() {
+  useLight();
   return (
     <>
       <SiteHeader />

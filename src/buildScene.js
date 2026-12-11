@@ -411,7 +411,22 @@ export async function createBuild(canvas, { base, signal, onLost }) {
   const target = new Vector3();
 
   let frame = { width: 1, height: 1, x: 0, y: 0, scale: 1 };
+  let view = { width: 1, height: 1 };
   let ratio = 1;
+
+  // Points the camera for pose u
+  const aim = (u) => {
+    const [ex, az, el, dist, focus] = pose(u);
+    const gap = PITCH + (SPREAD - PITCH) * ex;
+    const tz = focus * gap + 0.08;
+    const a = (az * Math.PI) / 180;
+    const e = (el * Math.PI) / 180;
+    const d = dist * frame.scale;
+    target.set(0, 0, tz);
+    camera.position.set(Math.sin(a) * Math.cos(e) * d, -Math.cos(a) * Math.cos(e) * d, tz + Math.sin(e) * d);
+    camera.lookAt(target);
+    return { ex, gap, tz };
+  };
 
   const lost = (event) => {
     event.preventDefault();
@@ -423,6 +438,7 @@ export async function createBuild(canvas, { base, signal, onLost }) {
     /* `rect` is the picture area the Blender camera frames; the canvas may extend beyond it */
     resize(width, height, rect, pixelRatio) {
       ratio = pixelRatio;
+      view = { width, height };
       renderer.setPixelRatio(ratio);
       renderer.setSize(width, height, false);
       ascii.resize(renderer, ratio);
@@ -434,22 +450,14 @@ export async function createBuild(canvas, { base, signal, onLost }) {
     },
 
     render(u) {
-      const [ex, az, el, dist, focus, ui, key] = pose(u);
-      const gap = PITCH + (SPREAD - PITCH) * ex;
+      const [, , , , , ui, key] = pose(u);
+      const { ex, gap, tz } = aim(u);
       layers.forEach((layer, i) => (layer.position.z = i * gap));
       above.forEach((uniform, i) => (uniform.value = i < 5 ? (i + 1) * gap : 1000));
       const top = 5 * gap;
       pin.scale.z = top + 0.14;
       pin.visible = true;
-
-      const tz = focus * gap + 0.08;
-      const a = (az * Math.PI) / 180;
-      const e = (el * Math.PI) / 180;
-      const d = dist * frame.scale;
-      target.set(0, 0, tz);
       center.value.set(0, 0, tz);
-      camera.position.set(Math.sin(a) * Math.cos(e) * d, -Math.cos(a) * Math.cos(e) * d, tz + Math.sin(e) * d);
-      camera.lookAt(target);
 
       sun.position.set(-2.2, 4.6, top + 8);
       sun.target.position.set(0, 0, top / 2);
@@ -464,6 +472,14 @@ export async function createBuild(canvas, { base, signal, onLost }) {
         else if (name === "UI ash") material.emissiveIntensity = ui;
       }
       ascii.render(renderer, scene, camera);
+    },
+
+    /* Where the pin of light leaves the bottom plate at pose u, in px from the canvas's top-left */
+    pin(u) {
+      aim(u);
+      camera.updateMatrixWorld();
+      const p = new Vector3(PIN[0], PIN[1], 0).project(camera);
+      return { x: ((p.x + 1) / 2) * view.width, y: ((1 - p.y) / 2) * view.height };
     },
 
     /* Compile every shader off the main path before the first visible frame */

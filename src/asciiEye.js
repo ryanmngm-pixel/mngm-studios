@@ -29,6 +29,9 @@ export function lids(u, open) {
 // One cell: [brightness 0..1, palette, character?] — or null where whatever is behind shows through.
 function shade(u, v, s, n) {
   if (0.5625 * u * u + 1.69 * v * v > 3.8) return null; // far skin always rounds to a blank glyph; skip the maths
+  // The light arriving (closingEye.js): a ring of crimson runs out from the iris across the skin
+  const w = s.t - s.waveAt;
+  if (w < 1.3 && Math.abs(Math.hypot(u, v * 1.7) - 0.35 - w * 1.6) < 0.05) return [1.2 - w, CRIMSON];
   const [top, bot, f] = lids(u, s.open);
   const inside = Math.abs(u) < 1 && v > top && v < bot;
 
@@ -41,14 +44,14 @@ function shade(u, v, s, n) {
     const rp = 0.16 * s.pupil;
     const ri = 0.4;
     if (Math.hypot(dx + 0.1, dy + 0.12) < 0.055) return [1, BONE];
-    if (d < rp) return [0, ASH];
+    if (d < rp) return s.flare > 0.05 ? [s.flare * (0.25 + 0.45 * n), CRIMSON] : [0, ASH]; // embers once it has the light
     if (d < ri) {
       const a = Math.atan2(dy, dx);
       const r = (d - rp) / (ri - rp);
       const fibre = 0.6 * (0.5 + 0.5 * Math.sin(a * 29 + 3 * Math.sin(a * 5 + s.t * 0.4))) + 0.4 * (0.5 + 0.5 * Math.sin(a * 61 + r * 4));
       if (fibre > 0.86 && r > 0.15 && r < 0.85) return [0.6 + 0.4 * n, BONE];
       const ring = r > 0.86 ? 0.35 : r < 0.18 ? 0.7 : 1;
-      return [(0.45 + 0.55 * fibre) * ring * edge + n * 0.1, CRIMSON];
+      return [((0.45 + 0.55 * fibre) * ring * edge + n * 0.1) * (1 + 0.5 * s.flare), CRIMSON];
     }
     const corner = Math.atan2(v, u - Math.sign(u) * 0.95);
     if (Math.abs(u) > 0.5 && Math.abs(Math.sin(corner * 11 + d * 9 + Math.sin(v * 20))) < 0.07) return [0.55, CRIMSON];
@@ -68,7 +71,7 @@ export function createEye(canvas, cell = 8) {
   const cw = cell;
   const ch = Math.round(cell * 1.75);
   const shift = [];
-  const s = { open: 1, gx: 0, gy: 0, pupil: 1, t: 0, revealing: false };
+  const s = { open: 1, gx: 0, gy: 0, pupil: 1, t: 0, revealing: false, flare: 0, waveAt: -9 };
   const aim = { gx: 0, gy: 0, near: false, at: -1e9 };
   let W = 0;
   let H = 0;
@@ -128,7 +131,7 @@ export function createEye(canvas, cell = 8) {
     }
     s.gx += (aim.gx - s.gx) * 0.12;
     s.gy += (aim.gy - s.gy) * 0.12;
-    s.pupil += ((aim.near || ownLids ? 1.3 : 1) - s.pupil) * 0.08;
+    s.pupil += ((aim.near || ownLids ? 1.3 : 1) + 0.4 * s.flare - s.pupil) * 0.08;
   }
 
   function draw(R, cx = W / 2, cy = H / 2, glitch = 0.015) {

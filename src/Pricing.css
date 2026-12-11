@@ -119,6 +119,17 @@
   }
 }
 
+/* Wired in by the light as it passes (lightTrace.js) */
+.plan.is-lit,
+.partner-lead.is-lit {
+  --mark: var(--halo);
+}
+
+.plan.is-lit .glyph-field,
+.partner-lead.is-lit .glyph-field {
+  animation: misprint 0.36s steps(3) 1;
+}
+
 .plan li > span {
   flex: none;
   width: 1ch;
