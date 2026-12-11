@@ -1,25 +1,35 @@
 import { projects } from "./projects.js";
-import { CONTINUOUS, PACKAGES } from "./plans.js";
+import { CONTINUOUS, PACKAGES, usd } from "./plans.js";
+import { FAQ, SERVICES } from "./copy.js";
 import { ORIGIN } from "./site.js";
 
 const NAME = "MNGM Studios";
 const SOCIAL = ORIGIN + "/mngm-social.jpg";
 const STUDIO = { "@id": ORIGIN + "/#studio" };
 
+// A local business (a subtype of Organization), so search engines can place it for local searches
 const ORGANIZATION = {
-  "@type": "Organization",
+  "@type": "LocalBusiness",
   ...STUDIO,
   name: NAME,
   url: ORIGIN + "/",
   logo: ORIGIN + "/mngm-logo.png",
   image: SOCIAL,
-  description: "Independent web design and development studio in Utah building custom websites for small businesses and organizations.",
+  slogan: "Websites treated as a craft.",
+  description:
+    "Independent web design and development studio in Utah building custom websites for small businesses and organizations in St. George, across the state, and beyond.",
+  address: { "@type": "PostalAddress", addressRegion: "UT", addressCountry: "US" },
   areaServed: [
     { "@type": "City", name: "St. George, Utah" },
     { "@type": "State", name: "Utah" },
     { "@type": "Country", name: "United States" },
   ],
   knowsAbout: ["Custom website development", "Web design", "Website maintenance", "Technical SEO", "Brand identity"],
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Web design and development services",
+    itemListElement: SERVICES.map(([name, description]) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name, description } })),
+  },
 };
 
 const crumbs = (...items) => ({
@@ -27,14 +37,13 @@ const crumbs = (...items) => ({
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: ORIGIN + path })),
 });
 
-const WEBSITE = { "@type": "WebSite", "@id": ORIGIN + "/#website", name: NAME, url: ORIGIN + "/", publisher: STUDIO };
+const WEBSITE = { "@type": "WebSite", "@id": ORIGIN + "/#website", name: NAME, url: ORIGIN + "/", inLanguage: "en-US", publisher: STUDIO };
 
 export const PAGES = [
   {
     path: "/",
-    title: "Custom Web Design & Development in Utah | MNGM Studios",
-    description:
-      "MNGM Studios builds custom websites for small businesses in St. George and across Utah. Design, development, maintenance, and SEO, one-time or monthly.",
+    title: "Web Design & Development in St. George, Utah | MNGM Studios",
+    description: `Custom websites for small businesses in St. George and across Utah: design, development, maintenance, and SEO. From ${usd(PACKAGES[0].price)}, or as a monthly partnership.`,
     preloadFilm: true,
     schema: [
       WEBSITE,
@@ -51,20 +60,24 @@ export const PAGES = [
           priceSpecification: { "@type": "PriceSpecification", minPrice: p.price, priceCurrency: "USD" },
         })),
       },
+      {
+        "@type": "FAQPage",
+        "@id": ORIGIN + "/#questions",
+        mainEntity: FAQ.map(([name, text]) => ({ "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text } })),
+      },
     ],
   },
   {
     path: "/work",
-    title: "Web Design Portfolio | MNGM Studios",
-    description:
-      "Explore custom website and digital design projects by MNGM Studios, including work for Guatemala Children's Project and MyLynkr.",
+    title: "Web Design Portfolio | MNGM Studios, St. George, Utah",
+    description: `Real websites designed and built by MNGM Studios, a web design studio in Utah: ${projects.map((p) => p.title).join(" and ")}.`,
     schema: [crumbs(["Home", "/"], ["Work", "/work"])],
   },
   {
     path: "/continuous",
-    title: "Monthly Website Design, Maintenance & SEO | MNGM Studios",
+    title: "Monthly Website Maintenance & SEO in Utah | MNGM Studios",
     description:
-      "MNGM Continuous is a monthly website partnership: custom development, hosting, routine updates, maintenance, and technical SEO for one monthly price.",
+      "MNGM Continuous: custom development, hosting, updates, maintenance, and technical SEO for one monthly price. For businesses in St. George and across Utah.",
     schema: [
       crumbs(["Home", "/"], [CONTINUOUS.name, "/continuous"]),
       {
@@ -94,15 +107,15 @@ export const PAGES = [
   },
   {
     path: "/contact",
-    title: "Start a Website Project | MNGM Studios",
+    title: "Start a Website Project | MNGM Studios, St. George, Utah",
     description:
-      "Tell MNGM Studios what you're building. Request a custom website and share your design preferences with our interactive demo builder.",
+      "Tell MNGM Studios what you're building. We'll come back with thoughts, a plan, and a clear price. A web design studio in Utah, serving St. George and beyond.",
     schema: [crumbs(["Home", "/"], ["Contact", "/contact"])],
   },
   ...projects.map((project) => ({
     path: "/work/" + project.slug,
-    title: project.title + " Website Project | MNGM Studios",
-    description: project.description,
+    title: project.title + " Website Design | MNGM Studios",
+    description: project.description + " Designed and built by MNGM Studios.",
     schema: [
       crumbs(["Home", "/"], ["Work", "/work"], [project.title, "/work/" + project.slug]),
       {
@@ -110,6 +123,7 @@ export const PAGES = [
         name: project.title + " website",
         description: project.description,
         creator: STUDIO,
+        image: ORIGIN + project.media.page.src,
         url: project.website,
         dateCreated: project.year,
       },
@@ -136,6 +150,7 @@ export function pageHead(page) {
   if (page.noindex) tags.push('<meta name="robots" content="noindex" />');
   else
     tags.push(
+      '<meta name="robots" content="max-image-preview:large" />',
       `<link rel="canonical" href="${url}" />`,
       '<meta property="og:type" content="website" />',
       `<meta property="og:site_name" content="${NAME}" />`,

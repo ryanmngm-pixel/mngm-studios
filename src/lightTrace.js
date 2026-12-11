@@ -159,8 +159,9 @@ export default function lightTrace() {
     const prices = q("#investment .heading");
     const billing = q("#investment .billing");
     const panel = q("#investment .pricing-panel:not([hidden])");
+    const faq = q("#questions .faq-list");
     const contact = q("#contact");
-    if (!build || !stage || !work || !list || !prices || !billing || !panel || !contact) return null;
+    if (!build || !stage || !work || !list || !prices || !billing || !panel || !faq || !contact) return null;
     const mid = (a, b) => (a + b) / 2;
     const gapOf = (el) => parseFloat(getComputedStyle(el).columnGap) || 0;
     const gate = box(build).b - innerHeight; // the stage lets go of the model here
@@ -218,6 +219,8 @@ export default function lightTrace() {
       jog(gaps.reduce((a, x) => (Math.abs(x - eyeX) < Math.abs(a - eyeX) ? x : a), gaps[0] ?? eyeX), mid(box(prices).b, box(billing).t));
       down(mid(box(billing).b, cols[0].t));
       for (const el of cards) forks.push(branch(el));
+      // down the gutter beside the questions
+      jog(box(faq).l - gapOf(faq.parentElement) / 2, mid(box(panel).b, box(faq.closest("section")).t));
     } else {
       // narrow: down the left margin, clear of the copy
       const finale = q(".build-finale .container");
@@ -227,8 +230,8 @@ export default function lightTrace() {
         forks.push(branch(el));
       }
     }
-    // out under the plans and into the eye; on narrow screens the eye is behind the heading, so stop above it
-    jog(ct.l + ex, mid(box(panel).b, ct.t));
+    // out under the questions and into the eye; on narrow screens the eye is behind the heading, so stop above it
+    jog(ct.l + ex, mid(box(faq).b, ct.t));
     down(wide ? ct.t + ey : mid(ct.t, box(contact.querySelector("h2")).t));
 
     const main = trace(pts, cw, ch);
@@ -239,7 +242,7 @@ export default function lightTrace() {
       cell.g = PLUS;
       return (cell.c + 0.5) * cw;
     };
-    const marks = [...list.children].map((el) => {
+    const marks = [...list.children, ...faq.children].map((el) => {
       const y = box(el).t;
       const at = along(line, y);
       return { at, el, x: knot(at), y, on: false };

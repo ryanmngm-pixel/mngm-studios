@@ -5,6 +5,7 @@ import BuildStage from "./BuildStage";
 import Pricing from "./Pricing";
 import { ProjectFeature } from "./Work";
 import { getFeaturedProjects } from "./projects";
+import { FAQ, SERVICES } from "./copy";
 import "./Home.css";
 
 const CHAPTERS = [
@@ -41,15 +42,6 @@ const CHAPTERS = [
   },
 ];
 
-const SERVICES = [
-  ["Web design", "Distinctive sites designed around your business, your audience, and the impression you want to leave."],
-  ["Web development", "Hand-built, responsive websites engineered for speed, usability, and reliability."],
-  ["Motion and interaction", "Animation and 3D that make a brand feel alive, without slowing anyone down."],
-  ["Brand identity", "A visual language that makes your business recognizable, consistent, and memorable everywhere."],
-  ["Website maintenance", "Updates, fixes, and monthly checkups, so your site keeps pace with your business."],
-  ["Search optimization", "The technical groundwork that helps people find you on Google and other search engines."],
-];
-
 function Build() {
   const track = useRef(null);
 
@@ -64,8 +56,8 @@ function Build() {
               <span>Built to be</span> <span>experienced.</span>
             </h1>
             <p>
-              Custom websites engineered to elevate your brand, engage your customers, and turn attention into
-              opportunity.
+              Custom websites for businesses in St. George and across Utah, engineered to engage your customers and
+              turn attention into opportunity.
             </p>
             <div className="actions">
               <a className="btn btn--solid" data-magnetic href="/contact">Start a project</a>
@@ -165,6 +157,27 @@ export default function Home() {
         </section>
 
         <Pricing />
+
+        <section id="questions" className="section faq">
+          <div className="container services-grid">
+            <header className="heading">
+              <h2 data-reveal>Questions, answered.</h2>
+            </header>
+            <div className="faq-list">
+              {FAQ.map(([question, answer, link]) => (
+                <details key={question}>
+                  <summary>{question}</summary>
+                  <p>{answer}</p>
+                  {link && (
+                    <a className="link" href={link[1]}>
+                      {link[0]} <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </a>
+                  )}
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
 
         <section id="contact" className="section closing">
           <ClosingEye />

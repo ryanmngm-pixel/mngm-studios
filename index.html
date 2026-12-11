@@ -8,8 +8,9 @@
     <meta name="google-site-verification" content="yORKJyjwYxDSFE6YQYQRq9cA4kGv2ZKRShYo4PmeSXE" />
     <title>MNGM Studios</title>
     <!--head-->
-    <!-- Eye intro: homepage, motion allowed, once per visit (?eye shows it again). Decided before paint so the page doesn't flash. -->
-    <script>try{if(location.pathname==="/"&&matchMedia("(prefers-reduced-motion:no-preference)").matches&&(!sessionStorage.mngmEye||/[?&]eye\b/.test(location.search)))document.documentElement.classList.add("eye-intro")}catch(e){}</script>
+    <!-- Eye intro: homepage, motion allowed, once per visit (?eye shows it again). Decided before paint so the page doesn't flash.
+         Not for crawlers or people arriving from a search: they came for the content, and search engines count a cover over it against the page. -->
+    <script>try{if(location.pathname==="/"&&matchMedia("(prefers-reduced-motion:no-preference)").matches&&(!sessionStorage.mngmEye||/[?&]eye\b/.test(location.search))&&!/bot|crawl|spider/i.test(navigator.userAgent)&&!/^https?:\/\/([^/]+\.)?(google|bing|duckduckgo|yahoo|ecosia|brave|startpage|chatgpt|perplexity)\./i.test(document.referrer))document.documentElement.classList.add("eye-intro")}catch(e){}</script>
     <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/bricolage-display.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/src/assets/fonts/geist-mono.woff2" crossorigin />
   </head>

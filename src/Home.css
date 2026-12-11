@@ -305,12 +305,14 @@
   gap: clamp(96px, 12vw, 200px);
 }
 
-/* Each service the light passes is wired in: a crimson rule runs from the line across the row (lightTrace.js) */
-.service-list > div {
+/* Each service and question the light passes is wired in: a crimson rule runs from the line across the row (lightTrace.js) */
+.service-list > div,
+.faq-list > details {
   position: relative;
 }
 
-.service-list > div::before {
+.service-list > div::before,
+.faq-list > details::before {
   content: "";
   position: absolute;
   top: -1px;
@@ -323,11 +325,13 @@
   transition: transform 0.8s var(--ease);
 }
 
-.service-list > div.is-lit::before {
+.service-list > div.is-lit::before,
+.faq-list > details.is-lit::before {
   transform: scaleX(1);
 }
 
-.service-list > div.is-lit dt {
+.service-list > div.is-lit dt,
+.faq-list > details.is-lit summary {
   animation: misprint 0.36s steps(3) 1;
 }
 
@@ -337,14 +341,16 @@
   gap: 48px clamp(40px, 8vw, 140px);
 }
 
-.services .heading {
+.services .heading,
+.faq .heading {
   align-self: start;
   position: sticky;
   top: 120px;
   margin: 0;
 }
 
-.services .heading h2 {
+.services .heading h2,
+.faq .heading h2 {
   font-size: clamp(2.25rem, 3.4vw + 0.75rem, 3.75rem);
 }
 
@@ -353,22 +359,64 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   gap: 8px 32px;
   padding-block: 28px;
+}
+
+.service-list > div,
+.faq-list > details {
   border-top: 1px solid var(--line);
 }
 
-.service-list > div:last-child {
+.service-list > div:last-child,
+.faq-list > details:last-child {
   border-bottom: 1px solid var(--line);
 }
 
-.service-list dt {
+.service-list dt,
+.faq-list summary {
   font-family: var(--font-display);
   font-size: 1.375rem;
   letter-spacing: -0.025em;
   line-height: 1.15;
 }
 
-.service-list dd {
+.service-list dd,
+.faq-list p {
   color: var(--ash);
+}
+
+/* Questions open in place; the crimson mark turns from + to − */
+.faq-list summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 28px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary::after {
+  content: "+";
+  flex: none;
+  font-family: var(--font-body);
+  color: var(--halo);
+}
+
+.faq-list details[open] summary::after {
+  content: "\2212";
+}
+
+.faq-list p {
+  max-width: 60ch;
+  margin-top: -8px;
+  padding-bottom: 28px;
+}
+
+.faq-list .link {
+  margin: -12px 0 28px;
 }
 
 @media (max-width: 960px) {
@@ -376,11 +424,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .service-list > div::before {
+  .service-list > div::before,
+  .faq-list > details::before {
     left: calc(var(--gutter) / -2);
   }
 
-  .services .heading {
+  .services .heading,
+  .faq .heading {
     position: static;
   }
 }
