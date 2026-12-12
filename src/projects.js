@@ -27,7 +27,8 @@ export const projects = [
     background: "#e8e1d5",
 
     logo: "/work-media/guatemala-childrens-project-logo.webp",
-    website: "https://guatemalachildrensproject.org",
+    // shortcut: our hosted build until the client's own domain points at it; switch to https://guatemalachildrensproject.org then.
+    website: "https://gcp.mngmstudios.com",
 
     tagline: "Designed around a greater purpose.",
 
