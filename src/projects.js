@@ -16,7 +16,8 @@ export const projects = [
     title: "Guatemala Children's Project",
     shortName: "GCP",
     slug: "guatemala-childrens-project",
-    media: media("guatemala-childrens-project"),
+    // Captures of gcp.mngmstudios.com. New file names each time, since /work-media is cached for a week.
+    media: media("gcp-2026-12"),
     client: "Guatemala Children's Project",
     category: "Website",
     type: "client",
