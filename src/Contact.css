@@ -68,9 +68,10 @@
   width: 100%;
   min-height: 54px;
   padding: 14px 16px;
-  background: var(--surface);
-  border: 1px solid #5c5f6b;
+  background: var(--paper);
+  border: var(--rule);
   border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--ink);
   font-size: 1rem;
   transition: border-color 0.25s, background 0.25s;
 }
@@ -92,9 +93,9 @@
 }
 
 .contact-field :is(input, textarea, select):focus {
-  outline: 2px solid var(--halo);
-  outline-offset: -1px;
-  border-color: var(--halo);
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  background: #fffbe0;
 }
 
 .has-problem :is(input, textarea) {

@@ -1,4 +1,4 @@
-import { ClosingEye, SiteHeader, SiteFooter } from "./SiteChrome";
+import { SiteHeader, SiteFooter } from "./SiteChrome";
 import { ContinuousTerms } from "./Pricing";
 import { CONTINUOUS, usd } from "./plans";
 import "./Continuous.css";
@@ -123,8 +123,7 @@ export default function Continuous() {
         </section>
 
         <section className="section closing">
-          <ClosingEye />
-          <div className="container">
+              <div className="container">
             <h2 data-reveal>Hand us the website. Keep the business.</h2>
             <div className="closing-foot">
               <p>Tell us about your business and we'll confirm the scope together before anything begins.</p>

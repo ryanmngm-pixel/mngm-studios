@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
-import { ClosingEye, SiteHeader, SiteFooter } from "./SiteChrome";
-import BuildStage from "./BuildStage";
+import { SiteHeader, SiteFooter } from "./SiteChrome";
 import Pricing from "./Pricing";
 import { ProjectFeature } from "./Work";
 import { getFeaturedProjects } from "./projects";
 import { FAQ, SERVICES } from "./copy";
+import { PACKAGES, usd } from "./plans";
 import "./Home.css";
 
 const CHAPTERS = [
@@ -42,80 +42,121 @@ const CHAPTERS = [
   },
 ];
 
-function Build() {
-  const track = useRef(null);
+const STICKERS = [
+  ["Web design", "sun", "lg"],
+  ["Motion", "pink", "md"],
+  ["SEO", "paper", "sm"],
+  ["St. George, Utah", "tang", "lg"],
+  ["Brand identity", "lilac", "md"],
+  ["Hand-built", "paper", "md"],
+  [`From ${usd(PACKAGES[0].price)}`, "sun", "sm"],
+  ["Web development", "pink", "lg"],
+  ["Upkeep", "lilac", "sm"],
+];
+
+function Hero() {
+  const box = useRef(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let stop;
+    let gone = false;
+    import("./toybox.js").then((m) => !gone && (stop = m.default(box.current)));
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
 
   return (
-    <section className="build" id="top" ref={track} aria-label="How we build a website">
-      <BuildStage trackRef={track} />
-
-      <div className="build-copy">
-        <div className="build-block build-hero">
-          <div className="container">
-            <h1>
-              <span>Built to be</span> <span>experienced.</span>
-            </h1>
-            <p>
-              Custom websites for businesses in St. George and across Utah, engineered to engage your customers and
-              turn attention into opportunity.
-            </p>
-            <div className="actions">
-              <a className="btn btn--solid" data-magnetic href="/contact">Start a project</a>
-              <a className="btn btn--line" href="#work">Explore our work</a>
-            </div>
+    <section className="hero" id="top">
+      <div className="container hero-copy">
+        <h1>
+          <span>Built to be</span> <span>experienced.</span>
+        </h1>
+        <div className="hero-foot">
+          <p>
+            Custom websites for businesses in St. George and across Utah, engineered to engage your customers and turn
+            attention into opportunity.
+          </p>
+          <div className="actions">
+            <a className="btn btn--solid" data-magnetic href="/contact">Start a project</a>
+            <a className="btn btn--line" href="#work">Explore our work</a>
           </div>
         </div>
-
-        <h2 className="sr-only" id="process">Our process</h2>
-        {CHAPTERS.map(({ id, name, title, copy, link }, i) => (
-          <div className="build-block build-chapter" id={id} key={id}>
-            <div className="container">
-              <p className="build-name">Chapter {i + 1}: {name}</p>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-              {link && (
-                <a className="link" href={link[1]}>
-                  {link[0]} <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          </div>
+      </div>
+      <div className="toybox" ref={box} aria-hidden="true">
+        {STICKERS.map(([label, tone, size]) => (
+          <span key={label} className={`sticker sticker--${tone} sticker--${size}`}>
+            {label}
+          </span>
         ))}
+      </div>
+      <p className="toybox-hint" aria-hidden="true">Grab a sticker. Throw it.</p>
+    </section>
+  );
+}
 
-        <div className="build-block build-chapter build-finale">
-          <div className="container">
-            <h3>Many layers. One experience.</h3>
-            <p>What your customers see is simple. Everything underneath is why it works.</p>
-          </div>
-        </div>
+/* Decorative: the same services are listed, readably, further down */
+function Ticker() {
+  const words = ["Web design", "Development", "Motion", "Brand identity", "Maintenance", "Search"];
+  return (
+    <div className="ticker" aria-hidden="true">
+      <p className="ticker-track">
+        {[0, 1].map((copy) => (
+          <span key={copy}>
+            {words.map((word) => (
+              <b key={word}>{word}</b>
+            ))}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+function Process() {
+  return (
+    <section id="process" className="section process">
+      <div className="container">
+        <header className="heading heading--split">
+          <h2 data-reveal>How we build a website.</h2>
+          <p>Five steps, from the first conversation to the version after launch.</p>
+        </header>
+        <ol className="steps">
+          {CHAPTERS.map(({ id, name, title, copy, link }, i) => (
+            <li className="step" id={id} key={id} style={{ "--i": i }}>
+              <span className="step-number" aria-hidden="true">{i + 1}</span>
+              <div className="step-copy">
+                <h3>{name}</h3>
+                <p className="step-title">{title}</p>
+                <p>{copy}</p>
+                {link && (
+                  <a className="link" href={link[1]}>
+                    {link[0]} <ArrowRight size={18} strokeWidth={2.5} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="process-finale">
+          <strong>Many layers. One experience.</strong> What your customers see is simple. Everything underneath is why
+          it works.
+        </p>
       </div>
     </section>
   );
 }
 
-/* When the build ends, its pin of light follows the scroll to the bottom of the page (lightTrace.js) */
-function useLight() {
-  useEffect(() => {
-    let stop;
-    let gone = false;
-    const begin = () => import("./lightTrace.js").then((m) => !gone && (stop = m.default()));
-    if (document.readyState === "complete") begin();
-    else window.addEventListener("load", begin, { once: true });
-    return () => {
-      gone = true;
-      window.removeEventListener("load", begin);
-      stop?.();
-    };
-  }, []);
-}
-
 export default function Home() {
-  useLight();
   return (
     <>
       <SiteHeader />
       <main>
-        <Build />
+        <Hero />
+        <Ticker />
+        <Process />
 
         <section id="work" className="section work-section">
           <div className="container">
@@ -180,7 +221,6 @@ export default function Home() {
         </section>
 
         <section id="contact" className="section closing">
-          <ClosingEye />
           <div className="container">
             <h2 data-reveal>Tell us what you're building.</h2>
             <div className="closing-foot">

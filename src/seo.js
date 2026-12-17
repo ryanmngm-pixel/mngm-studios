@@ -44,7 +44,6 @@ export const PAGES = [
     path: "/",
     title: "Web Design & Development in St. George, Utah | MNGM Studios",
     description: `Custom websites for small businesses in St. George and across Utah: design, development, maintenance, and SEO. From ${usd(PACKAGES[0].price)}, or as a monthly partnership.`,
-    preloadFilm: true,
     schema: [
       WEBSITE,
       ORGANIZATION,
@@ -163,12 +162,6 @@ export function pageHead(page) {
       '<meta property="og:image:height" content="630" />',
       '<meta property="og:image:alt" content="MNGM Studios: a machined block of six layers with a finished website on its surface" />',
       '<meta name="twitter:card" content="summary_large_image" />'
-    );
-
-  if (page.preloadFilm)
-    tags.push(
-      '<link rel="preload" as="image" type="image/webp" href="/build/v2/tall.webp" media="(max-aspect-ratio: 21/20)" fetchpriority="high" />',
-      '<link rel="preload" as="image" type="image/webp" href="/build/v2/wide.webp" media="not all and (max-aspect-ratio: 21/20)" fetchpriority="high" />'
     );
 
   if (page.schema) {
