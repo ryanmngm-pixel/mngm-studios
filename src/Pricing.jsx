@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { useScrollProgress } from "./hooks";
 import { CONTINUOUS, PACKAGES, firstYearTotal, priceLabel, usd } from "./plans";
 import "./Pricing.css";
 
@@ -28,6 +29,8 @@ export function ContinuousTerms() {
 
 export default function Pricing() {
   const [mode, setMode] = useState("once");
+  const deck = useRef(null);
+  useScrollProgress(deck);
 
   // Links such as /#continuous open the partnership directly
   useEffect(() => {
@@ -63,9 +66,10 @@ export default function Pricing() {
         </fieldset>
 
         <div className="pricing-panel" hidden={mode !== "once"}>
-          <div className="plans">
-            {PACKAGES.map((plan) => (
+          <div className="plans" ref={deck}>
+            {PACKAGES.map((plan, i) => (
               <article className="plan" key={plan.id}>
+                <span className="plan-num" aria-hidden="true">0{i + 1}</span>
                 <h3>{plan.name}</h3>
                 <p className="plan-price">
                   <small>{plan.prefix}</small>

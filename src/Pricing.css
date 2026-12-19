@@ -44,6 +44,7 @@
 }
 
 .plan {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: clamp(26px, 3vw, 44px);
@@ -57,6 +58,41 @@
 .plan:nth-child(1) { rotate: -1.2deg; }
 .plan:nth-child(2) { background: var(--pink); rotate: 0.8deg; }
 .plan:nth-child(3) { background: var(--ink); color: var(--paper); box-shadow: 6px 6px 0 var(--cobalt); rotate: -0.6deg; }
+
+/* Dealt from a pile as the section scrolls in. --p comes from useScrollProgress; without it (no JS, reduced motion) the cards sit dealt. */
+.plans {
+  --gap: clamp(16px, 2vw, 28px);
+  --d: clamp(0, calc((var(--p, 1) - 0.08) * 3.2), 1);
+  --u: calc(1 - var(--d));
+}
+
+@media (min-width: 961px) {
+  .plan {
+    transform: translate(calc(var(--u) * var(--fx, 0px)), calc(var(--u) * var(--fy, 0px))) rotate(calc(var(--u) * var(--fr, 0deg)));
+    will-change: transform;
+  }
+  .plan:nth-child(1) { --fx: calc(100% + var(--gap)); --fy: 30px; --fr: 9deg; }
+  .plan:nth-child(2) { --fy: 60px; --fr: -5deg; z-index: 1; }
+  .plan:nth-child(3) { --fx: calc(-100% - var(--gap)); --fy: 10px; --fr: -12deg; z-index: 2; }
+}
+
+.plan-num {
+  position: absolute;
+  top: -16px;
+  right: 22px;
+  padding: 4px 12px;
+  border: var(--rule);
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--ink);
+  font: 700 var(--t-sm) / 1.2 var(--font-display);
+  letter-spacing: 0.02em;
+  rotate: 6deg;
+}
+
+.plan:nth-child(3) .plan-num {
+  background: var(--pink);
+}
 
 @media (hover: hover) {
   .plan:hover {
@@ -243,6 +279,17 @@
   .partner-lead {
     rotate: 0deg !important;
   }
+}
+
+/* Phones and tablets: each card sticks near the top and the next slides over it, like a deck. */
+@media (max-width: 960px) {
+  .plan {
+    position: sticky;
+    top: calc(96px + var(--i, 0) * 14px);
+  }
+  .plan:nth-child(2) { --i: 1; }
+  .plan:nth-child(3) { --i: 2; }
+  .plan-num { right: calc(22px + var(--i, 0) * 56px); }
 }
 
 @media (max-width: 560px) {
