@@ -5,11 +5,33 @@
   "headers": [
     {
       "source": "/build/v2/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/work-media/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/work",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/work/:slug*",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

@@ -277,7 +277,7 @@ export default function Contact() {
             <h2>Your message is on its way.</h2>
             <p>Thanks for telling us about it. We'll reply to the email address you gave us.</p>
             <div className="actions">
-              <a className="btn btn--line" href="/work">See our work</a>
+              <a className="btn btn--line" href="/">Back to home</a>
               <button type="button" className="link" onClick={() => setStatus("idle")}>Send another message</button>
             </div>
           </section>

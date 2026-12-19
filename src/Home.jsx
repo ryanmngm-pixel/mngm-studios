@@ -2,8 +2,6 @@ import { useEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader, SiteFooter } from "./SiteChrome";
 import Pricing from "./Pricing";
-import { ProjectFeature } from "./Work";
-import { getFeaturedProjects } from "./projects";
 import { FAQ, SERVICES } from "./copy";
 import { PACKAGES, usd } from "./plans";
 import "./Home.css";
@@ -81,7 +79,7 @@ function Hero() {
           </p>
           <div className="actions">
             <a className="btn btn--solid" data-magnetic href="/contact">Start a project</a>
-            <a className="btn btn--line" href="#work">Explore our work</a>
+            <a className="btn btn--line" href="#process">See how it works</a>
           </div>
         </div>
       </div>
@@ -157,25 +155,6 @@ export default function Home() {
         <Hero />
         <Ticker />
         <Process />
-
-        <section id="work" className="section work-section">
-          <div className="container">
-            <header className="heading heading--split">
-              <h2 data-reveal>Selected work</h2>
-              <p>
-                Real sites for real organizations.{" "}
-                <a className="link" href="/work">
-                  View all work <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-                </a>
-              </p>
-            </header>
-            <div className="features">
-              {getFeaturedProjects().map((project, i) => (
-                <ProjectFeature key={project.slug} project={project} flip={i % 2 === 1} />
-              ))}
-            </div>
-          </div>
-        </section>
 
         <section id="services" className="section services">
           <div className="container services-grid">

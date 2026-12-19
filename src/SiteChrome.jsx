@@ -93,7 +93,7 @@ export function SiteFooter() {
         <div className="site-footer-top">
           <p>Websites treated as a craft.</p>
           <nav aria-label="Footer">
-            {[...LINKS.slice(0, 4), ["MNGM Continuous", "/continuous"], LINKS[4]].map(([title, href]) => (
+            {[...NAV, ["MNGM Continuous", "/continuous"], ["Contact", "/contact"]].map(([title, href]) => (
               <a key={href} href={href}>{title}</a>
             ))}
           </nav>

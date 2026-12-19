@@ -1,4 +1,3 @@
-import { projects } from "./projects.js";
 import { CONTINUOUS, PACKAGES, usd } from "./plans.js";
 import { FAQ, SERVICES } from "./copy.js";
 import { ORIGIN } from "./site.js";
@@ -67,12 +66,6 @@ export const PAGES = [
     ],
   },
   {
-    path: "/work",
-    title: "Web Design Portfolio | MNGM Studios, St. George, Utah",
-    description: `Real websites designed and built by MNGM Studios, a web design studio in Utah: ${projects.map((p) => p.title).join(" and ")}.`,
-    schema: [crumbs(["Home", "/"], ["Work", "/work"])],
-  },
-  {
     path: "/continuous",
     title: "Monthly Website Maintenance & SEO in Utah | MNGM Studios",
     description:
@@ -111,23 +104,6 @@ export const PAGES = [
       "Tell MNGM Studios what you're building. We'll come back with thoughts, a plan, and a clear price. A web design studio in Utah, serving St. George and beyond.",
     schema: [crumbs(["Home", "/"], ["Contact", "/contact"])],
   },
-  ...projects.map((project) => ({
-    path: "/work/" + project.slug,
-    title: project.title + " Website Design | MNGM Studios",
-    description: project.description + " Designed and built by MNGM Studios.",
-    schema: [
-      crumbs(["Home", "/"], ["Work", "/work"], [project.title, "/work/" + project.slug]),
-      {
-        "@type": "CreativeWork",
-        name: project.title + " website",
-        description: project.description,
-        creator: STUDIO,
-        image: ORIGIN + project.media.page.src,
-        url: project.website,
-        dateCreated: project.year,
-      },
-    ],
-  })),
 ];
 
 export const NOT_FOUND = {
