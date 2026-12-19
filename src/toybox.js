@@ -1,6 +1,7 @@
 /*
   The hero's stickers as round bodies in a box: gravity, walls, collisions between stickers, and rolling.
-  Grab one with a mouse or a finger and throw it. Starts from wherever the CSS drew each sticker,
+  Grab one with a mouse or a finger and throw it. Scrolling shakes the box: a fast scroll up sends them flying.
+  Starts from wherever the CSS drew each sticker,
   pops them all into the air once, and sleeps while the hero is off screen.
 */
 
@@ -8,6 +9,7 @@ const GRAVITY = 2600; // px/s²
 const STEP = 1 / 120;
 const BOUNCE = 0.42;
 const MAX_SPEED = 4200;
+const SCROLL_KICK = 9; // velocity (px/s) per px scrolled in one event
 
 export default function toybox(box) {
   const els = [...box.querySelectorAll(".sticker")];
@@ -181,9 +183,34 @@ export default function toybox(box) {
     el.addEventListener("pointercancel", drop);
   }
 
+  // The page moving is the box moving: the stickers lag behind it, so scrolling up throws them upward.
+  let lastY = window.scrollY;
+  let lastKick = 0;
+  const kick = (dy) => {
+    for (const b of bodies) {
+      if (b.held) continue;
+      b.vy += dy * SCROLL_KICK;
+      b.vx += (Math.random() - 0.5) * Math.abs(dy) * SCROLL_KICK * 0.7;
+      b.a += (Math.random() - 0.5) * 0.02 * Math.abs(dy);
+    }
+  };
+  const scrolled = () => {
+    const y = window.scrollY;
+    const dy = Math.max(Math.min(y - lastY, 400), -400);
+    lastY = y;
+    if (frame) kick(dy);
+    else if (dy < 0) lastKick = dy; // still arriving from below: save it for when the box is in view
+  };
+  window.addEventListener("scroll", scrolled, { passive: true });
+
   const resize = new ResizeObserver(measure);
   resize.observe(box);
-  const seen = new IntersectionObserver(([entry]) => (entry.isIntersecting ? run() : pause()));
+  const seen = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return pause();
+    run();
+    if (lastKick) kick(lastKick * 2);
+    lastKick = 0;
+  });
   seen.observe(box);
   draw();
 
@@ -191,6 +218,7 @@ export default function toybox(box) {
     pause();
     resize.disconnect();
     seen.disconnect();
+    window.removeEventListener("scroll", scrolled);
     for (const el of els) {
       el.removeEventListener("pointerdown", grab);
       el.removeEventListener("pointermove", drag);

@@ -30,7 +30,9 @@ export function ContinuousTerms() {
 export default function Pricing() {
   const [mode, setMode] = useState("once");
   const deck = useRef(null);
+  const partner = useRef(null);
   useScrollProgress(deck);
+  useScrollProgress(partner);
 
   // Links such as /#continuous open the partnership directly
   useEffect(() => {
@@ -98,7 +100,7 @@ export default function Pricing() {
         </div>
 
         <div className="pricing-panel" hidden={mode !== "monthly"}>
-          <div className="partner">
+          <div className="partner" ref={partner}>
             <div className="partner-lead">
               <h3>{CONTINUOUS.name}</h3>
               <p className="partner-tagline">{CONTINUOUS.tagline}</p>

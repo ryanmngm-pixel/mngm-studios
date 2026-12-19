@@ -159,6 +159,25 @@
   font-size: var(--t-md);
 }
 
+/* The monthly partnership: as it scrolls in, the blue card settles and the included cards stick on one by one. */
+.partner {
+  --d: clamp(0, calc((var(--p, 1) - 0.06) * 2.6), 1);
+}
+
+.partner-lead {
+  transform: translateY(calc((1 - var(--d)) * 80px)) rotate(calc((1 - var(--d)) * -7deg));
+}
+
+.partner-groups section {
+  --s: clamp(0, calc(var(--d) * 4 - var(--k, 0)), 1);
+  opacity: var(--s);
+  transform: translate(calc((1 - var(--s)) * 60px), calc((1 - var(--s)) * 30px)) rotate(calc((1 - var(--s)) * 10deg)) scale(calc(0.85 + var(--s) * 0.15));
+}
+
+.partner-groups section:nth-child(2) { --k: 0.8; rotate: 0.6deg; }
+.partner-groups section:nth-child(3) { --k: 1.6; rotate: -0.8deg; }
+.partner-groups section:nth-child(4) { --k: 2.4; rotate: 0.5deg; }
+
 /* The monthly partnership */
 .partner {
   display: grid;
