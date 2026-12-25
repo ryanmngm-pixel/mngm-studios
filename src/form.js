@@ -26,6 +26,7 @@ export function startForm(form, done, again) {
     for (const field in EMPTY) mark(field, problems[field])
     const first = Object.keys(EMPTY).find((field) => problems[field])
     if (first) return form.elements[first].focus()
+    if (!/(^|\.)mngmstudios\.com$/.test(location.hostname)) { failed.textContent = 'This is a preview, so nothing was sent. The form on mngmstudios.com works.'; failed.hidden = false; return }
     if (values.plan) values.plan = form.elements.plan.selectedOptions[0].text
     button.disabled = true
     button.textContent = 'Sending…'

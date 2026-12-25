@@ -9,10 +9,10 @@ npm test
 ```
 
 - **Words, prices and search data:** `index.html`
-- **Camera path:** `src/path.js`
-- **3D world:** `src/world.js`, all made in code, no models
+- **3D, the ball and the scroll:** `src/main.js`
+- **Cactus picture:** `src/cactus.webp`, drawn by `src/cactus-picture.js` (not part of the site)
 - **Old page addresses:** redirects in `vercel.json`
 
-Devices that can't draw the 3D get the same page without it; add `?plain` to the address to see that version. Pushing to `main` publishes to www.mngmstudios.com.
+Devices that can't draw the 3D get the same page without it. Pushing to `main` publishes to www.mngmstudios.com.
 
-The previous site is on the `cinematic-evolution` branch.
+The previous site is on the `ice-site` branch.
