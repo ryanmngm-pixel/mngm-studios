@@ -202,6 +202,7 @@ function lay(first) {
   const pen = document.createElement('span'), wide = {}; pen.style.cssText = 'position:absolute;display:inline'; big.append(pen)
   for (const c of new Set(words.join(''))) { pen.textContent = c; wide[c] = pen.getBoundingClientRect().width } pen.remove()
   chars = words.map((w) => { let x = 0; return [...w].map((c) => { const at = x; x += wide[c]; return at }) })
+  big.k = null // the letters moved, so place them again even if the ball has not
   for (const [id, t] of [['top', 0], ['services', 3.0], ['process', 4.8], ['pricing', PLANS + 0.1]]) document.getElementById(id).style.top = `${t / END * (track.offsetHeight - H)}px`
 }
 
