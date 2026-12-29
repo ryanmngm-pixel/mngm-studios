@@ -9,6 +9,7 @@ npm test
 ```
 
 - **Words, prices and search data:** `index.html`
+- **Terms and the monthly plan:** `terms.html` and `monthly.html`. The pay page (mngm-pay) shows the same terms, so change both
 - **3D, the ball and the scroll:** `src/main.js`
 - **Cactus picture:** `src/cactus.webp`, drawn by `src/cactus-picture.js` (not part of the site)
 - **Old page addresses:** redirects in `vercel.json`

@@ -1,0 +1,14 @@
+/* The plain reading pages: terms.html and monthly.html. Colors, type and the footer come from styles.css. */
+.plain { max-width: 760px; margin-inline: auto; padding: clamp(116px, 18vh, 170px) clamp(20px, 5vw, 40px) 0; }
+.plain h1 { max-width: none; font-size: clamp(38px, 6vw, 72px); }
+.plain h2 { margin-top: 52px; font-size: clamp(22px, 2.6vw, 28px); line-height: 1.15; }
+.plain p, .plain ul { margin-top: 14px; }
+.plain ul { padding-left: 22px; } .plain li { margin-top: 8px; } .plain li::marker { color: var(--red); }
+.plain a:not(.go) { color: inherit; font-weight: 650; text-underline-offset: 4px; } .plain a:not(.go):hover { color: var(--red); }
+.plain .lead { font-size: clamp(18px, 2vw, 21px); }
+.price { font-weight: 800; font-stretch: 112%; font-size: clamp(76px, 15vw, 150px); line-height: 1; letter-spacing: -.045em; }
+.price small { font-size: 22px; font-weight: 650; font-stretch: 100%; letter-spacing: 0; }
+.sums { display: grid; margin-top: 28px; border-top: 2px solid var(--ink); }
+.sums div { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; border-bottom: 2px solid var(--ink); } .sums dd { margin: 0; font-weight: 700; text-align: right; }
+.plain .go { margin-top: 40px; }
+.plain + footer { max-width: 760px; padding: 0 clamp(20px, 5vw, 40px) 28px; }

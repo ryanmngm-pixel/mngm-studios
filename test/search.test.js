@@ -16,3 +16,8 @@ test('the questions given to search engines match the ones on the page', () => {
 test('old addresses lead to parts of the page that exist', () => {
   for (const { destination } of JSON.parse(read('vercel.json')).redirects) if (destination.includes('#')) assert.ok(page.includes(`id="${destination.split('#')[1]}"`), destination)
 })
+test('the monthly page and the home page give the same prices', () => {
+  const monthly = read('monthly.html')
+  for (const price of ['$149', '$299', '$2,087']) assert.ok(monthly.includes(price) && page.includes(price), price)
+  for (const path of ['terms', 'monthly']) assert.ok(page.includes(`href="/${path}"`) && read('public/sitemap.xml').includes(`/${path}<`), path)
+})
